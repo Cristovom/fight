@@ -35,6 +35,10 @@ function computer(dt){cpuTime-=dt;if(cpuTime>0)return ai;cpuTime=.12+Math.random
 const standardRows=['defesa','andar','pulo','soco','chute','dano','queda','especial'];
 function drawPlayer(f,index){
  const id=selected[index];
+ if(f.statusTime>0&&f.statusKind===1&&f.hp>0&&f.anim!=='queda'){
+  drawStunned(f,id);
+  return;
+ }
  if(f.anim==='carga'){drawCharge(f,id);return}
  if(f.anim==='especial'&&drawSignature(f,id))return;
  const act=f.anim==='idle'||f.anim==='especial'?'defesa':f.anim;
