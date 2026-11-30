@@ -1,4 +1,5 @@
 const padHistory=new Map();
+const lastPadInput=new Map();
 const assignedPads=[null,null];
 const activePadIds=[null,null];
 const padSource='gamepad';
@@ -13,9 +14,10 @@ function connectedGamepads(){
 }
 function padKey(pad){return pad.id+' @'+pad.index}
 function editingPlayer(){return Number(el('editPlayer').value)}
-function activeProfile(player){
+function activeProfile(player,pad){
  const profile=settings.profiles[player];
- return profile[profile.selected]||{};
+ const learned=calibrationFor(player,pad);
+ return profile.selected==='auto'?learned:{...learned,...profile[profile.selected]};
 }
 function padFor(player,pads=connectedGamepads()){
  return pads.find(pad=>pad.index===assignedPads[player]);
@@ -74,16 +76,28 @@ function updatePresetFields(){
  el('padLayout').value=profile.layout;
  el('padPreset').value=draft?.slot||profile.selected;
 }
+function profileActionLabel(action,layout,binding,learned){
+ if(binding&&binding===learned[action]){
+  const step=calibrationSteps.find(item=>item.actions.includes(action));
+  if(step)return step.label.split(' (')[0];
+ }
+ if(action==='menuConfirm'||action==='menuBack'){
+  return describeInput(binding||'b:'+(action==='menuConfirm'?layout.confirm:layout.back),layout);
+ }
+ return actionLabel(action,layout,binding);
+}
 function renderSummary(){
  const player=editingPlayer();
- const layout=playerLayout(player,padFor(player));
- const bindings=draft?.bindings||activeProfile(player);
+ const pad=padFor(player);
+ const layout=playerLayout(player,pad);
+ const learned=calibrationFor(player,pad);
+ const bindings=draft?{...learned,...draft.bindings}:activeProfile(player,pad);
  const box=el('padQuick');
  box.replaceChildren();
  for(const action of ['jump','punch','kick','duck','block','charge','special']){
   const item=document.createElement('span');
   const kbd=document.createElement('kbd');
-  kbd.textContent=actionLabel(action,layout,bindings[action]);
+  kbd.textContent=profileActionLabel(action,layout,bindings[action],learned);
   item.append(kbd,padActionNames[action]);
   box.append(item);
  }
@@ -94,7 +108,7 @@ function showSection(section){
  el('controlsPane').hidden=!controls;
  el('audioTab').setAttribute('aria-pressed',String(!controls));
  el('controlsTab').setAttribute('aria-pressed',String(controls));
- if(!controls)cancelCapture();
+ if(!controls){endCalibration();cancelCapture()}
  if(controls){
   const pads=connectedGamepads();
   assignGamepads(pads);displayDevices(pads);updatePresetFields();renderSummary();updateInputTest(pads);
@@ -109,6 +123,7 @@ function statusTextForProfile(message){
  notice.hidden=!message;
 }
 function closeEditor(focus=false){
+ endCalibration();
  capture=null;
  draft=null;
  el('editMap').hidden=true;
@@ -121,15 +136,15 @@ function renderEditor(){
  const player=editingPlayer();
  const pad=padFor(player);
  const layout=playerLayout(player,pad);
+ const learned=calibrationFor(player,pad);
+ const bindings={...learned,...draft.bindings};
  el('mapping').replaceChildren();
  for(const [action,label] of Object.entries(configActions)){
   const b=document.createElement('button');
   b.type='button';b.dataset.action=action;
   b.setAttribute('aria-pressed',String(capture?.action===action));
   const binding=document.createElement('small');
-  binding.textContent=action.startsWith('menu')
-   ?describeInput(draft.bindings[action]||'b:'+(action==='menuConfirm'?layout.confirm:layout.back),layout)
-   :actionLabel(action,layout,draft.bindings[action]);
+  binding.textContent=profileActionLabel(action,layout,bindings[action],learned);
   b.append(label,binding);
   b.onclick=()=>{
    if(capture?.action===action){cancelCapture('Mapeamento cancelado.');return}
@@ -192,9 +207,10 @@ el('device').onchange=e=>{
  if(device!=='auto'&&device!=='keyboard'&&settings.devices[1-i]===device)settings.devices[1-i]='auto';
  settings.devices[i]=device;
  clearInputs(mode==='remote'&&!guest?0:undefined);
- savePreferences();closeEditor();statusTextForProfile('');
  const pads=connectedGamepads();
- displayDevices(pads);
+ assignGamepads(pads);
+ savePreferences();closeEditor();statusTextForProfile('');
+ displayDevices(pads);updateInputTest(pads);
 };
 el('padPreset').onchange=e=>{
  const player=editingPlayer();
@@ -210,6 +226,7 @@ el('settings').addEventListener('close',()=>{endFieldEdit(false);closeEditor();s
 el('net').addEventListener('close',()=>endFieldEdit(false));
 el('settings').addEventListener('cancel',e=>{
  if(endFieldEdit(false)){e.preventDefault();return}
+ if(calibration){e.preventDefault();endCalibration(true);return}
  if(capture){e.preventDefault();cancelCapture('Mapeamento cancelado.')}
  else if(draft){e.preventDefault();closeEditor(true)}
 });
@@ -308,7 +325,8 @@ function pressMenuButton(scope){
 function cancelMenu(){
  if(endFieldEdit(false))return;
  if(el('settings').open){
-  if(draft)closeEditor(true);
+  if(calibration)endCalibration(true);
+  else if(draft)closeEditor(true);
   else el('settings').close();
   return;
  }
@@ -330,25 +348,36 @@ function updateMenuHint(pads){
  if(!pad)return;
  const player=Math.max(0,assignedPads.indexOf(pad.index));
  const layout=playerLayout(player,pad);
- const bindings=activeProfile(player);
- const confirm=describeInput(bindings.menuConfirm||'b:'+layout.confirm,layout);
- const back=describeInput(bindings.menuBack||'b:'+layout.back,layout);
- textIfChanged(hint,confirm+' Confirmar · '+back+' Voltar · L1/R1 Navegar · Start Configurações');
+ const bindings=activeProfile(player,pad);
+ const learned=calibrationFor(player,pad);
+ const confirm=bindings.menuConfirm&&bindings.menuConfirm!==learned.menuConfirm
+  ?describeInput(bindings.menuConfirm,layout):'X';
+ const back=bindings.menuBack&&bindings.menuBack!==learned.menuBack
+  ?describeInput(bindings.menuBack,layout):'○';
+ textIfChanged(hint,confirm+' Confirmar · '+back+' Voltar · Direcional ou analógico para navegar');
 }
 function updateInputTest(pads){
  if(!el('settings').open||el('controlsPane').hidden)return;
  const player=editingPlayer();
  const pad=padFor(player,pads);
- const layout=playerLayout(player,pad);
+ el('calibratePad').disabled=!pad;
  if(!pad){
-  textIfChanged(el('padDetected'),'Controle não detectado');
-  textIfChanged(el('padTest'),'Conecte o controle por USB ou Bluetooth e pressione um botão.');
+  textIfChanged(el('padDetected'),'Controle não selecionado');
+  textIfChanged(el('padTest'),pads.length?'Selecione o controle em Dispositivo.':'Conecte o controle e pressione um botão.');
+  textIfChanged(el('padLastInput'),'');
   return;
  }
- const inputs=[...(padHistory.get(padKey(pad))||[])].filter(signal=>/^b:|^h:|^a:[01]:/.test(signal));
- textIfChanged(el('padDetected'),layout.name+' · Controle '+(pad.index+1));
- textIfChanged(el('padTest'),inputs.length?inputs.map(signal=>describeInput(signal,layout)).join(' · '):'Pressione um botão ou mova o direcional para testar.');
+ const layout=playerLayout(player,pad);
+ const inputs=padHistory.get(padKey(pad))||new Set();
+ const calibrated=Object.keys(calibrationFor(player,pad)).length>0;
+ textIfChanged(el('padDetected'),(calibrated?'Controle configurado':layout.name)+' · Controle '+(pad.index+1));
+ textIfChanged(el('padTest'),inputs.size
+  ?'Sinal atual · '+[...inputs].map(rawInputLabel).join(' · ')
+  :'Em repouso · pressione X ou ○ para testar.');
+ const last=lastPadInput.get(padKey(pad));
+ textIfChanged(el('padLastInput'),last?'Último sinal · '+last.map(rawInputLabel).join(' · '):'');
 }
+
 function defaultInput(action,layout){
  if(action==='left'||action==='right')return stickDirection[action];
  return 'b:'+layout.buttons[action];
@@ -359,12 +388,13 @@ function handleCapture(pad,edges){
  const layout=playerLayout(player,pad);
  if(edges.includes('b:'+layout.start)||edges.includes('b:'+layout.select)){cancelCapture('Mapeamento cancelado.');return}
  const movement=['left','right','jump','duck'].includes(action);
- const signal=edges.find(value=>value.startsWith('b:'))||(
+ const signal=calibrationInput(edges,layout)||(
   movement?edges.find(value=>value.startsWith('h:'))||edges[0]:null
  );
  if(!signal){el('bindingNotice').textContent='Use um botão para este comando.';return}
  const bindings=draft.bindings;
- const current=key=>bindings[key]||defaultInput(key,layout);
+ const learned=calibrationFor(player,pad);
+ const current=key=>bindings[key]||learned[key]||defaultInput(key,layout);
  const input=new Set([signal]);
  const menuAction=action.startsWith('menu');
  let conflict;
@@ -372,12 +402,12 @@ function handleCapture(pad,edges){
   const other=action==='menuConfirm'?'menuBack':'menuConfirm';
   const initial=action==='menuConfirm'?layout.confirm:layout.back;
   const otherInitial=other==='menuConfirm'?layout.confirm:layout.back;
-  if(signal===(bindings[other]||'b:'+otherInitial)){
+  if(signal===(bindings[other]||learned[other]||'b:'+otherInitial)){
    conflict=other;
-   bindings[other]=bindings[action]||'b:'+initial;
+   bindings[other]=bindings[action]||learned[action]||'b:'+initial;
   }
  }else{
-  conflict=Object.keys(padActionNames).find(key=>key!==action&&actionActive(key,input,layout,bindings[key]));
+  conflict=Object.keys(padActionNames).find(key=>key!==action&&actionActive(key,input,layout,bindings[key]||learned[key]));
   if(conflict)bindings[conflict]=current(action);
  }
  bindings[action]=signal;
@@ -395,6 +425,10 @@ function releaseChangedPads(pads){
   if(old===null)continue;
   if(!guest||i===0)for(const action of gameActions)control(i,action,false,padSource);
   if(capture?.player===i)cancelCapture('O controle foi desconectado ou alterado.');
+  if(calibration?.player===i){
+   endCalibration(true);
+   statusTextForProfile('O controle foi desconectado ou alterado. Selecione-o para configurar.');
+  }
   if(!pads.some(item=>padKey(item)===old)&&phase==='fight'){
    const notice=el('controlNotice');
    notice.textContent='Controle do Jogador '+(mode==='remote'&&guest?2:i+1)+' desconectado.';
@@ -411,7 +445,7 @@ function pollGamepads(){
  displayDevices(pads);
  if(changed&&!el('controlsPane').hidden){if(draft)renderEditor();else renderSummary()}
  for(const key of padHistory.keys()){
-  if(!pads.some(pad=>padKey(pad)===key)){padHistory.delete(key);forgetPadFilter(key)}
+  if(!pads.some(pad=>padKey(pad)===key)){padHistory.delete(key);lastPadInput.delete(key);forgetPadFilter(key)}
  }
  let menuHandled=false;
  for(const pad of pads){
@@ -420,19 +454,20 @@ function pollGamepads(){
   const previous=padHistory.get(key)||new Set();
   const edges=[...state].filter(signal=>!previous.has(signal));
   padHistory.set(key,state);
+  if(edges.length)lastPadInput.set(key,edges);
   if(menuHandled)continue;
   const player=assignedPads.indexOf(pad.index);
   const layout=playerLayout(Math.max(0,player),pad);
+  if(calibration){handleCalibration(pad,edges);continue}
   if(capture){handleCapture(pad,edges);continue}
   const start=edges.includes('b:'+layout.start);
   const select=edges.includes('b:'+layout.select);
-  const bindings=activeProfile(Math.max(0,player));
+  const bindings=activeProfile(Math.max(0,player),pad);
   const confirm=edges.includes(bindings.menuConfirm||'b:'+layout.confirm);
   const back=edges.includes(bindings.menuBack||'b:'+layout.back);
-  if(select){toggleSettingsFromPad();menuHandled=true;continue}
   if(!el('settings').open&&!el('net').open&&phase==='fight'){
-   if(start){
-    if(mode==='remote')toggleSettingsFromPad();
+   if(start&&player>=0){
+    if(mode==='remote')openSettingsFromPad();
     else pauseGame();
     menuHandled=true;
     continue;
@@ -448,22 +483,16 @@ function pollGamepads(){
   }
   const scope=padScope();
   if(scope===el('entry')){
-   if(start||confirm){pressMenuButton(scope);menuHandled=true}
+   if(edges.some(signal=>signal.startsWith('b:'))||calibrationInput(edges,layout)||confirm){pressMenuButton(scope);menuHandled=true}
    continue;
   }
-  if(back){cancelMenu();menuHandled=true;continue}
-  if(start){
-   if(el('net').open)pressMenuButton(scope);
-   else toggleSettingsFromPad();
-   menuHandled=true;
-   continue;
-  }
-  if(confirm){pressMenuButton(scope);menuHandled=true;continue}
+  if(back||select){cancelMenu();menuHandled=true;continue}
+  if(confirm||start){pressMenuButton(scope);menuHandled=true;continue}
   const direction=newDirection(state,previous);
   if(direction){moveFocus(scope,direction);menuHandled=true;continue}
   // Shoulders also move focus on USB adapters that expose no usable D-pad.
-  const leftBumper=edges.includes('b:'+layout.buttons.block);
-  const rightBumper=edges.includes('b:'+layout.buttons.charge);
+  const leftBumper=edges.includes(bindings.block||'b:'+layout.buttons.block);
+  const rightBumper=edges.includes(bindings.charge||'b:'+layout.buttons.charge);
   if(leftBumper||rightBumper){
    stepMenu(scope,leftBumper?-1:1);
    menuHandled=true;
@@ -471,10 +500,7 @@ function pollGamepads(){
  }
  updateMenuHint(pads);updateInputTest(pads);
 }
-function toggleSettingsFromPad(){
- if(el('settings').open){endFieldEdit(false);el('settings').close();return}
- if(el('net').open)return;
- if(!el('entry').hidden)pressMenuButton(el('entry'));
+function openSettingsFromPad(){
  openSettings();
  showSection('controls');
  padSelect(el('controlsTab'));

@@ -1,4 +1,4 @@
-# Pimentas Fight v11
+# Pimentas Fight v12
 
 Extraia o ZIP em uma pasta limpa. Na Vercel, use a pasta que contém `index.html` como raiz do projeto. O jogo é estático e não precisa de etapa de build.
 
@@ -17,11 +17,12 @@ Extraia o ZIP em uma pasta limpa. Na Vercel, use a pasta que contém `index.html
 
 ## Controles
 
-Conecte o controle por USB ou Bluetooth e pressione um botão com o jogo aberto. A detecção preenche o mapeamento automaticamente. A seção **Configurações → Controles** mostra o layout detectado e os comandos que o navegador recebe. Para adaptadores com identificação genérica, experimente **Layout do controle → PS2 USB**.
+Conecte o controle por USB ou Bluetooth e pressione qualquer botão na abertura. A detecção aplica um layout inicial. No PS2, **X confirma** e **○ volta**. Use o direcional, o analógico ou L1/R1 para navegar. **Start** confirma o item em foco como alternativa e pausa o combate local. **Select** volta nos menus.
 
-- **Menus** — Start abre a seleção na tela inicial. Na seleção, o direcional, o analógico e L1/R1 movem o foco. × confirma, ○ volta e Start ou Select abre as configurações. Em listas como Modo de jogo, × entra na edição, o direcional altera a opção e × confirma. ○ cancela a edição.
-- **Combate (PlayStation)** — direcional ou analógico para mover, × para pular, □ para soco, ○ para chute, R3 ou ↓ para abaixar, L1 para defender, R1 para carregar e △ para especial. Start pausa partidas locais e Select abre as configurações.
-- **Personalização** — selecione o jogador e **Personalizado 1** ou **Personalizado 2**. Em **Editar mapeamento**, selecione a ação e pressione o botão. Direções também aceitam o analógico ou o direcional. Os comandos de confirmar e voltar no menu também podem ser personalizados. Start e Select cancelam a captura. Selecione **Salvar perfil** para aplicar e manter os ajustes no navegador.
+- **Configurar adaptador USB** — selecione o dispositivo em **Configurações → Controles** e escolha **Configurar controle**. Pressione os botões físicos na ordem indicada. O X fica com confirmar e pular, e a bolinha com voltar e chutar. Depois de registrar X e ○, você pode salvar com Start ou configurar os demais botões antes de salvar.
+- **Testar o sinal** — a seção **Controles** exibe o sinal atual e o último recebido do controle selecionado. Se o navegador só mostrar sinais do analógico, Start e Select, confira se os botões aparecem no teste de controle do sistema. No Windows, abra `joy.cpl` e selecione **Propriedades → Testar** para comparar.
+- **Personalização** — use **Personalizado 1** ou **Personalizado 2** e **Editar mapeamento** para trocar ações específicas e salvá-las separadamente.
+- **Combate (PlayStation)** — direcional ou analógico para mover, X para pular, □ para soco, ○ para chute, R3 ou ↓ para abaixar, L1 para defender, R1 para carregar e △ para especial.
 - **Duelo local** — use teclado, teclado com controle ou dois controles.
 
 O treino continua livre. Os outros modos usam até três rounds de 60 segundos. A série termina ao chegar a duas vitórias ou após o terceiro round. Em caso de tempo esgotado, vence quem tiver mais vida. Rounds empatados não dão ponto.

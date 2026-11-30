@@ -53,10 +53,18 @@ for(const [id,name] of [['Master','master'],['Music','music'],['Effects','effect
 function setMute(muted){settings.muted=muted;savePreferences();applyAudio()}
 el('mute').onchange=e=>setMute(e.target.checked);
 el('audioBtn').onclick=()=>setMute(!settings.muted);
+addEventListener('keydown',event=>{
+ if(el('entry').hidden||el('settings').open||event.defaultPrevented||event.repeat||event.ctrlKey||event.altKey||event.metaKey)return;
+ if(document.activeElement!==el('entry')&&document.activeElement!==document.body)return;
+ if(['Tab','Escape','Shift','Control','Alt','Meta','CapsLock'].includes(event.key)||event.key.startsWith('F')&&event.key.length>1)return;
+ event.preventDefault();
+ el('entry').click();
+});
 el('entry').onclick=()=>{
  el('entry').hidden=true;
  el('lobby').hidden=false;
- el('play').focus({preventScroll:true});
+ if(el('play').disabled)el('lobby').dataset.openedWhileLoading='true';
+ (el('play').disabled?el('mode'):el('play')).focus({preventScroll:true});
  applyAudio();
 };
 function openSettings(){
@@ -352,8 +360,12 @@ async function init(){
   const img=new Image();img.src=src;await img.decode();group[id]=img;
  })]);
  el('play').disabled=false;el('play').textContent='Jogar';
- requestAnimationFrame(frame);
+ if(document.activeElement===el('mode')&&el('lobby').dataset.openedWhileLoading){
+  el('play').focus({preventScroll:true});
+ }
+ delete el('lobby').dataset.openedWhileLoading;
 }
+addEventListener('DOMContentLoaded',()=>requestAnimationFrame(frame),{once:true});
 init().catch(error=>{
  console.error(error);
  el('play').textContent='Falha ao carregar. Recarregue a página.';
