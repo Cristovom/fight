@@ -1,4 +1,4 @@
-const fxImages={};for(const name of ['pow','pancada']){const img=new Image();img.src=name+'.webp';fxImages[name]=img}
+const fxImages={};for(const name of ['pow','pancada']){const img=new Image();img.src='assets/ui/'+name+'.webp';fxImages[name]=img}
 const art={};
 async function loadSpecialArt(){
  const stuns=Object.keys(fighters).flatMap(id=>[0,1,2].map(frame=>id+'-stun'+frame));
@@ -7,7 +7,8 @@ async function loadSpecialArt(){
  const props='train bike beer cola bread waiter0 waiter1 waiter2 lula0 lula1'.split(' ');
  await Promise.all([...charges,...poses,...props,...stuns].map(async id=>{
   const img=new Image();
-  img.src=id+'.webp';
+  const folder=props.includes(id)?'effects':'fighters';
+  img.src='assets/'+folder+'/'+id+'.webp';
   await img.decode();
   art[id]=img;
  }));
