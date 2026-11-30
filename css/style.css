@@ -117,3 +117,27 @@ select[data-pad-editing=true]{outline-color:#64e7d6;border-color:#64e7d6}
 .pad-calibration strong{color:#ffe188}
 .pad-calibration p{font-size:13px;margin:5px 0 0;color:#e8d9f1}
 #profileActions{display:flex;flex-wrap:wrap;gap:8px}
+
+#lobby.arcade-selection .duel{grid-template-columns:minmax(0,27fr) minmax(0,46fr) minmax(0,27fr);gap:12px;align-items:start}
+#arcadeInfo{padding:14px;text-align:left;background:#1d102a;border:1px solid #70508c;border-top:3px solid #fbd655;border-radius:10px}
+#arcadeInfo h2{margin:0;color:#ffdd65;font:bold italic clamp(17px,2vw,27px)/1.05 Arial,sans-serif}
+#arcadeInfo p{margin:6px 0 10px;color:#f1dff7;font-size:13px}
+#arcadeRoute{margin:0;padding:0;list-style:none;counter-reset:arcade-fight}
+#arcadeRoute li{counter-increment:arcade-fight;display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid #573d6c;font-size:clamp(12px,1.3vw,15px)}
+#arcadeRoute li::before{content:counter(arcade-fight,decimal-leading-zero);font:700 12px monospace;color:#f5addf}
+#arcadeRoute li span{margin-left:auto;color:#ffdb65;font:700 10px monospace;text-transform:uppercase}
+#arcadeHud{display:grid;grid-template-columns:1fr auto;align-items:center;gap:5px 14px;padding:8px 10px;margin-bottom:7px;background:#221430;border:1px solid #785299;border-radius:5px;font:700 12px monospace}
+#arcadeStep{color:#ffda5d}
+#arcadeArena{color:#f1def9;text-align:right}
+#arcadeTrack{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,1fr);gap:3px}
+#arcadeTrack span{height:3px;border-radius:2px;background:#4b335e}
+#arcadeTrack .current{background:#ffd85f}
+#arcadeTrack .complete{background:#65eac8}
+#message[data-kind^="arcade-"] h2{line-height:1.05}
+#message[data-kind="arcade-clear"] h2{color:#ffde58;text-shadow:3px 3px #790656}
+@media(max-width:650px){
+ #lobby.arcade-selection .duel{grid-template-columns:1fr 1.2fr;align-items:center}
+ #arcadeInfo{grid-column:1/-1}
+ #arcadeRoute{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
+ #arcadeHud{font-size:10px}
+}

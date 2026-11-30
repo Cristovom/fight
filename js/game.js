@@ -11,7 +11,7 @@ const docKeys=[
 ];
 const match={score:[0,0],round:1,stage:'countdown',remaining:0,verdict:null};
 const music=el('music');
-let resumeAfterSettings=false;
+let resumeAfterSettings=false, arcadeRun=null;
 
 function tone(hz,dur=.08){
  const amplitude=.09*settings.master*settings.effects/10000;
@@ -87,7 +87,36 @@ refreshSliders();
 el('mute').checked=settings.muted;
 el('audioBtn').textContent=settings.muted?'Som desligado':'Som ligado';
 el('audioBtn').setAttribute('aria-pressed',String(!settings.muted));
-function choose(){selected.forEach((id,i)=>{el('n'+i).textContent=fighters[id];el('h'+i).src='assets/fighters/'+id+'.webp'});el('arenaTitle').textContent='Arena · '+stages[arena];document.querySelectorAll('.pick').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===(b.dataset.slot===undefined?arena:selected[+b.dataset.slot])))}
+function choose(){
+ const arcade=el('mode').value==='arcade';
+ const preview=arcade?[selected[0],arcadeBoss(selected[0])]:selected;
+ preview.forEach((id,i)=>{
+  el('n'+i).textContent=arcade&&i===1?'Chefão · '+fighters[id]:fighters[id];
+  el('h'+i).src='assets/fighters/'+id+'.webp';
+ });
+ el('lobby').classList.toggle('arcade-selection',arcade);
+ el('roster2').hidden=arcade;
+ el('arcadeInfo').hidden=!arcade;
+ el('arenaTitle').hidden=el('arenas').hidden=arcade;
+ el('arenaTitle').textContent='Arena · '+stages[arena];
+ if(!el('play').disabled)el('play').textContent=arcade?'Iniciar Arcade':'Jogar';
+ document.querySelectorAll('.pick').forEach(b=>{
+  const id=b.dataset.slot===undefined?arena:selected[Number(b.dataset.slot)];
+  b.setAttribute('aria-pressed',String(b.dataset.id===id));
+ });
+}
+el('mode').onchange=choose;
+for(const [index,stage] of arcadeRoute.entries()){
+ const item=document.createElement('li');
+ item.textContent=stages[stage.arena];
+ if(index===arcadeRoute.length-1){
+  const final=document.createElement('span');
+  final.textContent='Final';
+  item.append(final);
+ }
+ el('arcadeRoute').append(item);
+ el('arcadeTrack').append(document.createElement('span'));
+}
 function pickButton(id,name,slot){const b=document.createElement('button');b.className='pick '+(slot===undefined?'arena':'fighter');b.dataset.id=id;b.title=name;b.setAttribute('aria-label',name);if(slot===undefined){b.style.backgroundImage='url(assets/arenas/'+id+'.webp)';const label=document.createElement('span');label.textContent=name;b.append(label)}else{b.dataset.slot=slot;const img=new Image();img.src='assets/fighters/'+id+'-face.webp';img.alt='';b.append(img)}b.onclick=()=>{if(slot===undefined)arena=id;else selected[slot]=id;choose()};return b}
 for(let slot=0;slot<2;slot++){const grid=el(slot?'roster2':'roster');for(const [id,name] of Object.entries(fighters))grid.append(pickButton(id,name,slot));const random=document.createElement('button');random.textContent='?';random.title='Lutador aleatório';random.onclick=()=>{const ids=Object.keys(fighters);selected[slot]=ids[Math.floor(Math.random()*ids.length)];choose()};grid.append(random)}
 for(const [id,name] of Object.entries(stages))el('arenas').append(pickButton(id,name));choose();
@@ -182,16 +211,42 @@ function start(){
   el(i?'rightName':'leftName').style.setProperty('--face','url(assets/fighters/'+id+'-face.webp)');
  }
  el('leftName').textContent='P1 · '+fighters[selected[0]];
- const opponent=mode==='cpu'?'CPU':mode==='train'?'TREINO':'P2';
+ const opponent=arcadeRun?.index===arcadeRoute.length-1?'CHEFÃO':
+  mode==='cpu'||mode==='arcade'?'CPU':mode==='train'?'TREINO':'P2';
  el('rightName').textContent=opponent+' · '+fighters[selected[1]];
  el('help').textContent=mode==='local'
   ?'P1: A/D mover · W pular · X abaixar · S defender · J/K golpes · I carga · U especial | P2: setas, Shift direito abaixar · N/M golpes · ponto carga · vírgula especial'
   :'A/D ou setas · W pular · X abaixar · S defender · J/K golpes · I carga · U especial'+(mode==='train'?' · B alterna a guarda':'');
+ renderArcadeHud();
  resetRound();
  render(0);
  tone(600);
 }
+function startArcadeFight(){
+ const fight=arcadeRun.fights[arcadeRun.index];
+ selected[1]=fight.opponent;
+ arena=fight.arena;
+ start();
+}
+function renderArcadeHud(){
+ const hud=el('arcadeHud');
+ hud.hidden=!arcadeRun;
+ if(!arcadeRun)return;
+ const {index,fights}=arcadeRun;
+ const fight=fights[index];
+ el('arcadeStep').textContent='ARCADE · '+(index+1)+'/'+fights.length+' · '+fight.difficulty;
+ el('arcadeArena').textContent=stages[fight.arena];
+ [...el('arcadeTrack').children].forEach((mark,i)=>{
+  mark.classList.toggle('complete',i<index);
+  mark.classList.toggle('current',i===index);
+ });
+}
 function menu(){
+ if(arcadeRun){
+  selected=arcadeRun.home.lineup;
+  arena=arcadeRun.home.arena;
+  arcadeRun=null;
+ }
  disconnect();guest=false;phase='menu';
  el('match').hidden=true;el('lobby').hidden=false;
  clearInputs();choose();el('play').focus({preventScroll:true});
@@ -213,7 +268,11 @@ el('exit').onclick=menu;
 el('play').onclick=()=>{
  mode=el('mode').value;
  if(mode==='remote'){openOnline();return}
- guest=false;start();
+ guest=false;
+ if(mode==='arcade'){
+  arcadeRun=createArcadeRun(selected,arena);
+  startArcadeFight();
+ }else start();
 };
 addEventListener('blur',()=>{
  clearInputs(mode==='remote'&&!guest?0:undefined);
@@ -222,7 +281,16 @@ addEventListener('blur',()=>{
 addEventListener('keydown',e=>{
  if(e.code==='KeyB'&&!e.repeat&&mode==='train'&&phase==='fight'&&!el('settings').open)guardDummy=!guardDummy;
 });
-function computer(dt){cpuTime-=dt;if(cpuTime>0)return ai;cpuTime=.12+Math.random()*.19;const gap=P.x-D.x,dist=Math.abs(gap);ai={};if(D.energy<100&&dist>250&&Math.random()<.6){ai.charge=true}else if(dist>133){ai[gap>0?'right':'left']=true}else{const roll=Math.random();if(roll<.32)ai.block=true;else if(roll<.67)ai.punch=true;else if(roll<.91)ai.kick=true;else if(!D.cool)ai.special=true;else ai.jump=true}return ai}
+function computer(dt){
+ cpuTime-=dt;
+ if(cpuTime>0)return ai;
+ if(arcadeRun){
+  const decision=arcadeCpuInput(D,P,arcadeRun.fights[arcadeRun.index]);
+  cpuTime=decision.delay;
+  ai=decision.controls;
+  return ai;
+ }
+ cpuTime=.12+Math.random()*.19;const gap=P.x-D.x,dist=Math.abs(gap);ai={};if(D.energy<100&&dist>250&&Math.random()<.6){ai.charge=true}else if(dist>133){ai[gap>0?'right':'left']=true}else{const roll=Math.random();if(roll<.32)ai.block=true;else if(roll<.67)ai.punch=true;else if(roll<.91)ai.kick=true;else if(!D.cool)ai.special=true;else ai.jump=true}return ai}
 const standardRows=['defesa','andar','pulo','soco','chute','dano','queda','especial'];
 function drawPlayer(f,index){
  const id=selected[index];
@@ -275,6 +343,29 @@ function endRound(reason){
 function resultTitle(winner){
  return winner<0?'Empate':fighters[selected[winner]]+' venceu';
 }
+function arcadeResult(winner){
+ const score='Resultado · '+match.score.join(' × ');
+ if(winner!==0){
+  overlay(winner<0?'Empate':'Derrota', 'Repetir luta', startArcadeFight,{
+   detail:score+' · '+fighters[selected[1]],kind:'arcade-retry',
+  });
+  return;
+ }
+ const {index,fights}=arcadeRun;
+ el('arcadeTrack').children[index].classList.add('complete');
+ if(index===fights.length-1){
+  overlay('Campeão do Arcade','Voltar à seleção',menu,{
+   detail:fighters[selected[0]]+' venceu '+fights.length+' lutas.',kind:'arcade-clear',
+  });
+  return;
+ }
+ overlay('Vitória','Próxima luta',()=>{
+  arcadeRun.index++;
+  startArcadeFight();
+ },{
+  detail:score+' · Próximo adversário: '+fighters[fights[index+1].opponent],kind:'arcade-win',
+ });
+}
 function showRoundOverlay(){
  if(match.stage==='countdown'){
   const count=Math.ceil(match.remaining-.45);
@@ -288,7 +379,8 @@ function showRoundOverlay(){
   });
  }else if(match.stage==='result'){
   const winner=match.score[0]===match.score[1]?-1:Number(match.score[1]>match.score[0]);
-  overlay(resultTitle(winner),'Revanche',mode==='remote'?requestRematch:start,{detail:'Resultado · '+match.score.join(' × ')});
+  if(arcadeRun)arcadeResult(winner);
+  else overlay(resultTitle(winner),'Revanche',mode==='remote'?requestRematch:start,{detail:'Resultado · '+match.score.join(' × ')});
  }else{
   el('message').hidden=true;
  }
@@ -311,7 +403,7 @@ function advanceSequence(dt){
 function tickCombat(dt,elapsed){
  const previous=P.hp+D.hp;
  update(P,D,{...input[0],...taps[0]},dt);
- update(D,P,mode==='cpu'?computer(dt):mode==='train'?{block:guardDummy}:{...input[1],...taps[1]},dt);
+ update(D,P,mode==='cpu'||mode==='arcade'?computer(dt):mode==='train'?{block:guardDummy}:{...input[1],...taps[1]},dt);
  if(P.hp+D.hp<previous)tone(140);
  const distance=Math.abs(P.x-D.x);
  if(distance<78&&!jumping(P)&&!jumping(D)){
@@ -359,7 +451,7 @@ async function init(){
  await Promise.all([load(),loadSpecialArt(),...images.map(async ([group,src,id])=>{
   const img=new Image();img.src=src;await img.decode();group[id]=img;
  })]);
- el('play').disabled=false;el('play').textContent='Jogar';
+ el('play').disabled=false;choose();
  if(document.activeElement===el('mode')&&el('lobby').dataset.openedWhileLoading){
   el('play').focus({preventScroll:true});
  }
