@@ -49,7 +49,7 @@ function receiveGame(m){
  const next=m.match;
  if(!['countdown','live','between','result'].includes(next.stage)||!Array.isArray(next.score)||next.score.length!==2)return;
  for(const [dest,src] of [[P,m.P],[D,m.D]]){
-  if(!src||!['idle','carga','soco','chute','pulo','dano','andar','defesa','queda','especial'].includes(src.anim))return;
+  if(!src||!['idle','carga','agachado','soco','chute','pulo','dano','andar','defesa','queda','especial'].includes(src.anim))return;
   for(const key of ['x','dir','t','hp','energy','statusTime','statusKind'])if(Number.isFinite(src[key]))dest[key]=src[key];
   dest.anim=src.anim;
   dest.back=!!src.back;
@@ -73,7 +73,7 @@ async function enterRoom(join){disconnect();let code=join?el('incoming').value.t
  if(code.length!==10||[...code].some(c=>!alphabet.includes(c)))return statusText('Confira os dez caracteres do código.');
  const s=session={id:hex(crypto.getRandomValues(new Uint8Array(8))),other:null,out:Promise.resolve(),queue:Promise.resolve(),last:Date.now(),created:Date.now()};guest=join;
  el('host').disabled=el('accept').disabled=true;statusText('Conectando ao servidor de salas…');
- try{const digest=async label=>new Uint8Array(await crypto.subtle.digest('SHA-256',encoder.encode(label+code)));s.key=await crypto.subtle.importKey('raw',await digest('pimentas:key:'),'AES-GCM',false,['encrypt','decrypt']);const topic='pimentas-fight/v9/'+hex(await digest('pimentas:room:'));if(session!==s)return;
+ try{const digest=async label=>new Uint8Array(await crypto.subtle.digest('SHA-256',encoder.encode(label+code)));s.key=await crypto.subtle.importKey('raw',await digest('pimentas:key:'),'AES-GCM',false,['encrypt','decrypt']);const topic='pimentas-fight/v10/'+hex(await digest('pimentas:room:'));if(session!==s)return;
  function incoming(bytes){s.queue=s.queue.then(async()=>{if(session!==s||bytes.length<29)return;const raw=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},s.key,bytes.slice(12));const m=JSON.parse(decoder.decode(raw));if(session!==s||m.from===s.id||(m.to&&m.to!==s.id))return;
  if(!guest&&m.type==='hello'){if(!s.other||s.other===m.from){s.other=m.from;netSend({type:'welcome'})}else netSend({type:'full',to:m.from});return}
  if(guest&&m.type==='full'&&!s.other)return failRoom('Sala cheia. Peça um novo código.');

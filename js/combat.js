@@ -9,7 +9,7 @@ const mk=(x,dir,dummy)=>({x,dir,anim:'idle',t:0,hp:100,hit:false,dummy,rel:false
 const P=mk(420,1,false),D=mk(860,-1,true);
 const set=(f,a)=>{f.anim=a;f.t=0;f.hit=false;f.rel=false};
 const idx=f=>Math.floor(f.t*(FPS[f.anim]||1));
-const free=f=>f.anim==='idle'||f.anim==='andar'||f.anim==='defesa'||f.anim==='carga';
+const free=f=>f.anim==='idle'||f.anim==='andar'||f.anim==='defesa'||f.anim==='carga'||f.anim==='agachado';
 const jumping=f=>f.anim==='pulo'&&idx(f)>=2&&idx(f)<=6;
 function update(f,o,inp,dt){
  if(f.statusTime>0&&f.hp>0){f.statusTime=Math.max(0,f.statusTime-dt);if(!f.statusTime)set(f,'idle');return}
@@ -28,6 +28,7 @@ function update(f,o,inp,dt){
     f.energy=Math.min(100,f.energy+40*dt);
    }else if(inp.special&&f.energy>=100&&!f.cool){set(f,'especial');f.cool=3;f.energy=0}else if(inp.punch)set(f,'soco');else if(inp.kick)set(f,'chute');
    else if(inp.jump){set(f,'pulo');f.vx=mv*240}
+   else if(inp.duck){if(f.anim!=='agachado')set(f,'agachado')}
    else if(mv){if(f.anim!=='andar')set(f,'andar');f.x+=mv*190*dt;f.back=mv!==f.dir}
    else if(f.anim!=='idle')set(f,'idle');
   }

@@ -6,28 +6,44 @@
 <button id="entry" aria-label="Pressione Start para continuar" autofocus><img src="assets/ui/start.webp" alt="Pimentas Fight — pressione Start para continuar"></button><section id="lobby" hidden><h1>Selecione o lutador</h1><div class="duel"><div id="roster"></div><div class="versus"><figure><figcaption id="n0"></figcaption><img id="h0"></figure><img class="vs" src="assets/ui/versus.webp" alt="versus"><figure><figcaption id="n1"></figcaption><img id="h1"></figure></div><div id="roster2"></div></div><h2 id="arenaTitle"></h2><div id="arenas"></div><div class="foot"><label>Modo de jogo<select id="mode"><option value="cpu">Solo · Contra a máquina</option><option value="local">Duelo local</option><option value="train">Treino livre</option><option value="remote">Duelo · Pela internet</option></select></label><button id="play" class="hot" disabled>Carregando…</button></div></section><section id="match" hidden><div class="hud"><div><b id="leftName"></b><progress id="hp1" max="100"></progress><label class="meter">ESPECIAL <progress id="energy1" max="100"></progress></label></div><div class="round-board"><span id="roundLabel"></span><strong aria-label="Tempo restante" id="clock"></strong><span id="roundScore"></span></div><div><b id="rightName"></b><progress id="hp2" max="100"></progress><label class="meter">ESPECIAL <progress id="energy2" max="100"></progress></label></div></div><div class="screen"><canvas id="c" width="1280" height="720" aria-label="Arena de luta"></canvas><div id="message" hidden><h2 id="msg"></h2><p id="messageDetail" hidden></p><button class="hot" id="again">Jogar de novo</button></div></div><div id="pads"></div><footer><span id="help"></span><button id="pause">Pausar</button><button id="exit">Seleção</button><span id="controlNotice" role="status" hidden></span></footer></section>
 <dialog id="net"><h2>Duelo pela internet</h2><p>Crie uma sala e envie o código para o outro jogador. Cada um escolhe seu lutador antes de entrar.</p><button id="host">Criar sala</button><label>Código da sala<input id="incoming" maxlength="12" autocomplete="off" spellcheck="false" placeholder="XXXXX-XXXXX"></label><div class="actions"><button id="roomKeysBtn" aria-expanded="false">Digitar código</button><button id="accept">Entrar na sala</button><button id="copy" hidden>Copiar código</button></div><div id="roomKeys" hidden></div><p role="status" id="netStatus"></p><button id="closeNet">Voltar</button></dialog>
 <dialog id="settings" aria-labelledby="settingsTitle">
-<form method="dialog" class="settings-head">
-<h2 id="settingsTitle">Configurações</h2><button id="closeSettings" value="close" aria-label="Fechar configurações">Fechar</button>
-</form>
-<p id="onlineSettingsNote" hidden>A partida online continua enquanto este painel está aberto.</p>
-<fieldset class="settings-audio"><legend>Áudio</legend>
-<label>Volume geral <output id="masterValue" for="volumeMaster"></output><input id="volumeMaster" type="range" min="0" max="100" step="5"></label>
-<label>Música <output id="musicValue" for="volumeMusic"></output><input id="volumeMusic" type="range" min="0" max="100" step="5"></label>
-<label>Efeitos <output id="effectsValue" for="volumeEffects"></output><input id="volumeEffects" type="range" min="0" max="100" step="5"></label>
-<label class="settings-check"><input id="mute" type="checkbox"> Silenciar tudo</label>
-</fieldset>
-<fieldset class="settings-controls"><legend>Controles</legend>
-<p>Conecte por USB ou Bluetooth ao dispositivo e pressione um botão para detectar.</p>
-<div id="devices">
-<label>Jogador 1 <select id="device0"></select></label>
-<label>Jogador 2 <select id="device1"></select></label>
-</div>
-<label>Mapeamento e teste <select id="editPlayer"><option value="0">Jogador 1</option><option value="1">Jogador 2</option></select></label>
-<p id="padTest" aria-live="off"></p>
-<div id="mapping"></div>
-<p>Menus: direcional para navegar, botão inferior para confirmar e botão direito para voltar. Start pausa a partida local.</p>
-<p id="bindingNotice" role="status"></p>
-<button id="resetControls" type="button">Restaurar controles</button>
-</fieldset>
+ <header class="settings-head">
+  <h2 id="settingsTitle">Configurações</h2>
+  <form method="dialog"><button id="closeSettings" value="close" aria-label="Fechar configurações">✕</button></form>
+ </header>
+ <div class="settings-tabs" aria-label="Seções de configurações">
+  <button type="button" id="audioTab" aria-pressed="true" aria-controls="audioPane">Áudio</button>
+  <button type="button" id="controlsTab" aria-pressed="false" aria-controls="controlsPane">Controles</button>
+ </div>
+ <p id="onlineSettingsNote" hidden>A luta online continua com o painel aberto.</p>
+ <div id="audioPane" class="settings-pane">
+  <label class="settings-volume">Volume geral <output id="masterValue" for="volumeMaster"></output><input id="volumeMaster" type="range" min="0" max="100" step="5"></label>
+  <label class="settings-volume">Música <output id="musicValue" for="volumeMusic"></output><input id="volumeMusic" type="range" min="0" max="100" step="5"></label>
+  <label class="settings-volume">Efeitos <output id="effectsValue" for="volumeEffects"></output><input id="volumeEffects" type="range" min="0" max="100" step="5"></label>
+  <label class="settings-mute"><input id="mute" type="checkbox"> Silenciar tudo</label>
+ </div>
+ <div id="controlsPane" class="settings-pane" hidden>
+  <div class="controls-top">
+   <label>Jogador <select id="editPlayer"><option value="0">Jogador 1</option><option value="1">Jogador 2</option></select></label>
+   <label>Dispositivo <select id="device"></select></label>
+   <label>Perfil <select id="padPreset"><option value="auto">Automático</option><option value="custom1">Personalizado 1</option><option value="custom2">Personalizado 2</option></select></label>
+   <label>Layout do controle <select id="padLayout"><option value="auto">Detectar automaticamente</option><option value="ps2">PS2 USB</option><option value="standard">Padrão do navegador</option></select></label>
+  </div>
+  <div class="pad-info">
+   <b id="padDetected"></b>
+   <span id="padTest"></span>
+  </div>
+  <div id="padQuick" class="pad-quick"></div>
+  <div id="editMap" hidden>
+   <div id="mapping"></div>
+   <p id="bindingNotice" role="status">Selecione uma ação e pressione o botão ou mova o direcional.</p>
+   <div class="mapping-actions">
+    <button type="button" id="discardBindings">Cancelar</button>
+    <button type="button" id="resetControls">Restaurar padrão</button>
+    <button type="button" id="saveBindings" class="hot">Salvar perfil</button>
+   </div>
+  </div>
+  <div id="profileActions"><button type="button" id="editBindings">Editar mapeamento</button></div>
+  <p id="profileNotice" role="status" hidden></p>
+ </div>
 </dialog>
-</main><script src="js/sprites.js"></script><script src="js/catalog.js"></script><script src="js/combat.js"></script><script src="js/effects.js"></script><script src="js/preferences.js"></script><script src="js/game.js"></script><script src="js/gamepad.js"></script><script src="js/relay.js"></script><script src="js/online.js"></script></body></html>
+</main><script src="js/sprites.js"></script><script src="js/catalog.js"></script><script src="js/combat.js"></script><script src="js/effects.js"></script><script src="js/preferences.js"></script><script src="js/game.js"></script><script src="js/pad-layouts.js"></script><script src="js/gamepad.js"></script><script src="js/relay.js"></script><script src="js/online.js"></script></body></html>

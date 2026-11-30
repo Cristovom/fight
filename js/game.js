@@ -4,10 +4,10 @@ let selected=['palmeiras','boxe'], arena='terminal', mode='cpu', phase='menu', s
 const input=[{},{}],taps=[{},{}];
 const held=[new Map(),new Map()];
 const tapActions=new Set(['punch','kick','special','jump']);
-const gameActions=['left','right','jump','block','charge','special','punch','kick'];
+const gameActions=['left','right','jump','duck','block','charge','special','punch','kick'];
 const docKeys=[
- {KeyA:'left',KeyD:'right',KeyW:'jump',KeyS:'block',KeyI:'charge',KeyU:'special',KeyJ:'punch',KeyK:'kick',KeyL:'block',Space:'jump'},
- {ArrowLeft:'left',ArrowRight:'right',ArrowUp:'jump',ArrowDown:'block',Period:'charge',Comma:'special',KeyN:'punch',KeyM:'kick'},
+ {KeyA:'left',KeyD:'right',KeyW:'jump',KeyX:'duck',KeyS:'block',KeyI:'charge',KeyU:'special',KeyJ:'punch',KeyK:'kick',KeyL:'block',Space:'jump'},
+ {ArrowLeft:'left',ArrowRight:'right',ArrowUp:'jump',ArrowDown:'block',ShiftRight:'duck',Period:'charge',Comma:'special',KeyN:'punch',KeyM:'kick'},
 ];
 const match={score:[0,0],round:1,stage:'countdown',remaining:0,verdict:null};
 const music=el('music');
@@ -122,7 +122,7 @@ for(const event of ['keydown','keyup']){
   }
  });
 }
-for(const [key,name] of Object.entries({left:'◀',right:'▶',jump:'Pulo',block:'Defesa',punch:'Soco',kick:'Chute',special:'Especial',charge:'Carregar'})){
+for(const [key,name] of Object.entries({left:'◀',right:'▶',jump:'Pulo',duck:'Abaixar',block:'Defesa',punch:'Soco',kick:'Chute',special:'Especial',charge:'Carregar'})){
  const b=document.createElement('button');
  b.textContent=name;
  b.setAttribute('aria-label',({left:'Esquerda',right:'Direita'})[key]||name);
@@ -177,8 +177,8 @@ function start(){
  const opponent=mode==='cpu'?'CPU':mode==='train'?'TREINO':'P2';
  el('rightName').textContent=opponent+' · '+fighters[selected[1]];
  el('help').textContent=mode==='local'
-  ?'P1: A/D mover · W pular · S defender · J/K golpes · I carga · U especial | P2: setas · N/M golpes · ponto carga · vírgula especial'
-  :'A/D ou setas · W pular · S defender · J/K golpes · I carga · U especial'+(mode==='train'?' · B alterna a guarda':'');
+  ?'P1: A/D mover · W pular · X abaixar · S defender · J/K golpes · I carga · U especial | P2: setas, Shift direito abaixar · N/M golpes · ponto carga · vírgula especial'
+  :'A/D ou setas · W pular · X abaixar · S defender · J/K golpes · I carga · U especial'+(mode==='train'?' · B alterna a guarda':'');
  resetRound();
  render(0);
  tone(600);
@@ -224,22 +224,23 @@ function drawPlayer(f,index){
  }
  if(f.anim==='carga'){drawCharge(f,id);return}
  if(f.anim==='especial'&&drawSignature(f,id))return;
- const act=f.anim==='idle'||f.anim==='especial'?'defesa':f.anim;
+ const crouched=f.anim==='agachado';
+ const act=crouched||f.anim==='idle'||f.anim==='especial'?'defesa':f.anim;
  const jump=act==='pulo'?Math.sin(Math.PI*Math.min(1,f.t*FPS.pulo/8))*220:0;
  const breath=f.anim==='idle'&&f.statusTime<=0?(1-Math.cos(f.t*4.8))/2:0;
  ctx.save();
  // Scale around the planted feet so the shoulders move without sliding the stance.
  ctx.translate(f.x,GY-jump);
- ctx.scale(f.dir*(1+breath*.008),1+breath*.023);
+ ctx.scale(f.dir*(1+breath*.008),crouched ? .75 : 1+breath*.023);
  if(index&&selected[0]===selected[1])ctx.filter='hue-rotate(130deg)';
  if(id==='palmeiras'&&A[act]){
-  const fr=sprite(f).fr;
+  const fr=crouched?A.defesa[4]:sprite(f).fr;
   ctx.drawImage(fr.img,-fr.ax,-fr.ay,fr.w,fr.h);
  }else{
   const rows=id==='palmeiras'?['queda','especial']:standardRows;
   let col=Math.min(3,Math.floor(idx(f)*4/(A[act]?.length||4)));
   if(act==='andar')col=(f.back?3:0)+(f.back?-1:1)*(Math.floor(f.t*9)%4);
-  if(act==='defesa')col=f.anim==='defesa'?(f.rel?0:Math.min(3,idx(f))):2;
+  if(act==='defesa')col=crouched?3:f.anim==='defesa'?(f.rel?0:Math.min(3,idx(f))):2;
   const width=440,height=330;
   ctx.drawImage(moves[id],400*col,300*rows.indexOf(act),400,300,-159,-325,width,height);
  }

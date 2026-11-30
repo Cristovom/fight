@@ -1,5 +1,5 @@
 const preferencesKey='pimentas-fight.settings.v1';
-const defaultSettings={master:100,music:35,effects:100,muted:true,devices:['auto','auto'],bindings:[{},{}]};
+const defaultSettings={master:100,music:35,effects:100,muted:true,devices:['auto','auto']};
 function volumeSetting(value,fallback){
  return Number.isFinite(value)?Math.max(0,Math.min(100,value)):fallback;
 }
@@ -13,7 +13,19 @@ function loadPreferences(){
   effects:volumeSetting(saved.effects,defaultSettings.effects),
   muted:typeof saved.muted==='boolean'?saved.muted:defaultSettings.muted,
   devices:[0,1].map(i=>typeof saved.devices?.[i]==='string'?saved.devices[i]:'auto'),
-  bindings:[0,1].map(i=>saved.bindings?.[i]&&typeof saved.bindings[i]==='object'?saved.bindings[i]:{}),
+  profiles:[0,1].map(i=>{
+   const profile=saved.profiles?.[i];
+   // Preserve v9 mappings in the first custom slot, leaving detection active.
+   const old=Object.entries(saved.bindings?.[i]||{})
+    .filter(([,button])=>Number.isInteger(button)&&button>=0)
+    .map(([action,button])=>[action,'b:'+button]);
+   return {
+    selected:['custom1','custom2'].includes(profile?.selected)?profile.selected:'auto',
+    layout:['ps2','standard'].includes(profile?.layout)?profile.layout:'auto',
+    custom1:profile?.custom1||Object.fromEntries(old),
+    custom2:profile?.custom2||{},
+   };
+  }),
  };
 }
 const settings=loadPreferences();

@@ -45,32 +45,6 @@ header{flex-wrap:wrap}
 #messageDetail{margin:.3em 0 1em;color:#f1eafb}
 #message[data-kind="countdown"]{background:#170c2c61;pointer-events:none}
 #controlNotice{flex-basis:100%;color:#fddb74}
-#settings{
- width:min(610px,calc(100vw - 24px));
- max-height:calc(100dvh - 28px);
- overflow:auto;
- color:#faf5e8;
- background:#251538;
- border:1px solid #a768d8;
- border-radius:12px;
- padding:18px;
-}
-#settings::backdrop{background:#11091edb}
-.settings-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
-.settings-head h2{margin:0;font-size:26px}
-#settings fieldset{border:1px solid #67457e;border-radius:8px;margin:0 0 13px;padding:12px}
-#settings legend{font-weight:700;color:#ffdf7b;padding:0 6px}
-#settings label{display:block;min-width:0}
-#settings select{width:100%}
-.settings-audio label{margin-bottom:8px}
-.settings-audio output{float:right;font:700 13px monospace}
-.settings-audio input[type=range]{display:block;width:100%;accent-color:#f3cf55}
-.settings-check input{accent-color:#f3cf55}
-.settings-controls p,#onlineSettingsNote{font-size:14px;color:#e4d3f2;margin:0 0 10px}
-#devices,#mapping{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}
-#devices select{margin-top:4px}
-#mapping button{font-size:14px;text-align:left}
-#padTest,#bindingNotice{min-height:1.25em;margin-top:9px}
 #roomKeys:not([hidden]){display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
 #roomKeys button{padding:6px 2px;min-height:34px}
 :focus-visible,.pad-focus{outline:3px solid #ffdc51;outline-offset:3px}
@@ -78,3 +52,56 @@ header{flex-wrap:wrap}
  .hud>.round-board{min-width:46px;padding:3px;font-size:9px}
  .settings-head h2{font-size:21px}
 }
+
+/* A compact settings panel with independent audio and controller views. */
+#settings{
+ width:min(535px,calc(100vw - 24px));
+ max-height:min(720px,calc(100dvh - 24px));
+ padding:0;
+ background:linear-gradient(145deg,#21122c,#160e22 66%);
+ border:1px solid #765293;
+ border-radius:18px;
+ box-shadow:0 22px 100px #0b0515d9;
+ scrollbar-color:#684887 #21132d;
+}
+#settings::backdrop{background:#100719b8;backdrop-filter:blur(4px)}
+#settings .settings-head{justify-content:space-between;flex-wrap:nowrap;gap:14px;margin:0;padding:19px 22px 14px;border-bottom:0;letter-spacing:0}
+.settings-head h2{font-size:23px;line-height:1.15}
+#closeSettings{width:36px;height:36px;padding:0;border:1px solid #5b4471;border-radius:9px;background:#352444;color:#f9efff}
+.settings-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin:0 22px 16px;background:#130c1d;border:1px solid #453154;border-radius:12px}
+.settings-tabs button{padding:9px;border:1px solid transparent;border-radius:8px;background:transparent;color:#d0becf;font-weight:700}
+.settings-tabs button[aria-pressed=true]{color:#ffd968;background:#412859;border-color:#664485}
+.settings-pane{padding:0 22px 21px}
+#onlineSettingsNote{margin:0 22px 12px;padding:8px 10px;background:#342144;border-radius:7px}
+.settings-volume{padding:9px 0 11px;color:#f7ecff;font-weight:600;border-bottom:1px solid #3a2847}
+.settings-volume output{float:right;color:#ffdb68;font:700 14px monospace}
+.settings-volume input{display:block;width:100%;margin:9px 0 0;accent-color:#ffd657}
+.settings-mute{padding-top:13px;color:#ded0e7}
+.settings-mute input{accent-color:#ffd657}
+.controls-top{display:grid;grid-template-columns:minmax(120px,.8fr) minmax(160px,1.2fr);gap:10px 12px}
+#settings .controls-top label{font-size:13px;color:#dacde6}
+#settings .controls-top select{margin-top:4px;min-height:39px;padding:6px 9px;background:#2d1c3a;border-color:#503961;border-radius:7px;color:#fff;font-size:14px}
+.pad-info{display:grid;gap:2px;background:#18101f;border:1px solid #3d2c50;border-radius:9px;padding:9px 11px;margin:13px 0 10px;}
+.pad-info b{font-size:14px;color:#f3e4ff}
+.pad-info span{font-size:13px;color:#c9b6d7;min-height:18px;overflow-wrap:anywhere}
+.pad-quick{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.pad-quick span{background:#2e1d3d;border:1px solid #4b345d;border-radius:7px;padding:4px 7px;font-size:13px}
+.pad-quick kbd{font:700 13px monospace;color:#ffe083;margin-right:4px}
+#profileActions button,#editMap button{font-size:14px;min-height:38px}
+#profileNotice,#bindingNotice{font-size:13px;color:#eddbf5;margin:8px 0 0}
+#editMap{padding-top:4px}
+#mapping{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:0}
+#mapping button{display:flex;justify-content:space-between;align-items:center;gap:6px;border-color:#503961;background:#2e203b;padding:6px 8px}
+#mapping button small{color:#ffe083;letter-spacing:0;font:700 12px monospace;text-align:right}
+#mapping button[aria-pressed=true]{border-color:#ffd657;background:#543457}
+.mapping-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.mapping-actions .hot{margin-left:auto;padding:8px 13px}
+@media(max-width:480px){
+ #settings .settings-head{padding:15px 15px 11px}
+ .settings-tabs{margin-inline:15px}
+ .settings-pane{padding-inline:15px}
+ .controls-top{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .mapping-actions .hot{margin-left:0}
+}
+#settings .controls-top label,#settings .controls-top select{min-width:0;max-width:100%}
+#settings .controls-top select{width:100%}
