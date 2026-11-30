@@ -105,3 +105,7 @@ header{flex-wrap:wrap}
 }
 #settings .controls-top label,#settings .controls-top select{min-width:0;max-width:100%}
 #settings .controls-top select{width:100%}
+
+#padHints{margin:-.25rem 0 .9rem;text-align:center;font-size:.8rem;color:#ebcedf}
+#padSettingsHint{margin:0 22px 12px;font-size:.8rem;color:#e3cde0}
+select[data-pad-editing=true]{outline-color:#64e7d6;border-color:#64e7d6}

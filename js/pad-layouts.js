@@ -4,12 +4,12 @@ const padActionNames={
 };
 const padLayouts={
  standard:{
-  name:'Padrão do navegador',confirm:0,back:1,start:9,
+  name:'Padrão do navegador',confirm:0,back:1,start:9,select:8,
   buttons:{jump:0,duck:11,punch:2,kick:1,block:4,charge:5,special:3},
   labels:{0:'× / A',1:'○ / B',2:'□ / X',3:'△ / Y',4:'L1 / LB',5:'R1 / RB',9:'Start',11:'R3',12:'↑',13:'↓',14:'←',15:'→'},
  },
  ps2:{
-  name:'PS2 USB',confirm:2,back:1,start:9,
+  name:'PS2 USB',confirm:2,back:1,start:9,select:8,
   buttons:{jump:2,duck:11,punch:3,kick:1,block:6,charge:7,special:0},
   labels:{0:'△',1:'○',2:'×',3:'□',4:'L2',5:'R2',6:'L1',7:'R1',9:'Start',11:'R3'},
  },
@@ -32,32 +32,61 @@ function layoutFor(pad,choice='auto'){
 function pressed(pad,button){
  return !!pad.buttons[button]&&(pad.buttons[button].pressed||pad.buttons[button].value>.6);
 }
-function hatAxes(pad){
- if(pad.mapping==='standard')return [];
- const axes=[];
- if(pad.axes.length===5)axes.push(4);
- if(pad.axes.length>=10)axes.push(9);
- for(let i=4;i<pad.axes.length;i++){
-  if(Math.abs(pad.axes[i])>1.02&&!axes.includes(i))axes.push(i);
- }
- return axes;
+const padFilters=new Map();
+function forgetPadFilter(key){padFilters.delete(key)}
+
+function axisDirection(value,axis){
+ // An axis that reports an endpoint on connection must visit neutral first.
+ if(Math.abs(value)<.30)axis.centered=true;
+ if(!axis.centered)return 0;
+ const threshold=axis.direction===Math.sign(value) ? .40 : .58;
+ axis.direction=Math.abs(value)>=threshold?Math.sign(value):0;
+ return axis.direction;
+}
+function hatPosition(value){
+ const position=Math.round((value+1)*3.5);
+ return position>=0&&position<8&&Math.abs(value-(-1+position*2/7))<.052?position:-1;
 }
 function readPad(pad){
+ const key=padKey(pad);
+ const memory=padFilters.get(key)||{axes:[],heldDirections:new Set()};
+ padFilters.set(key,memory);
  const active=new Set();
- const hats=hatAxes(pad);
- for(let i=0;i<pad.buttons.length;i++)if(pressed(pad,i))active.add('b:'+i);
+ for(let i=0;i<pad.buttons.length;i++){
+  const down=pressed(pad,i);
+  if(i>=12&&i<=15){
+   if(!memory.sampled&&down)memory.heldDirections.add(i);
+   if(!down)memory.heldDirections.delete(i);
+   if(memory.heldDirections.has(i))continue;
+  }
+  if(down)active.add('b:'+i);
+ }
  for(let i=0;i<pad.axes.length;i++){
-  const axis=pad.axes[i];
-  if(hats.includes(i)){
-   // Chrome exposes an eight-position HID hat on a single axis.
-   const position=Math.round((axis+1)*3.5);
-   if(position>=0&&position<8&&Math.abs(axis-(-1+position*2/7))<.09){
+  const value=pad.axes[i];
+  if(!Number.isFinite(value))continue;
+  const axis=memory.axes[i]??={centered:false,direction:0,hat:false,sawZero:false};
+  const raw=pad.mapping!=='standard';
+  const plausibleHat=(i===4&&pad.axes.length===5)||(i===9&&pad.axes.length>=10);
+  if(raw&&i>=4&&value>1.02)axis.hat=true;
+  if(raw&&plausibleHat&&Math.abs(value)<.05)axis.sawZero=true;
+  const position=hatPosition(value);
+  // An extra axis is a hat only after a neutral marker or a discrete
+  // intermediate position. The -1 endpoint alone may be a resting trigger.
+  if(raw&&plausibleHat&&axis.sawZero&&position>0&&position<7)axis.hat=true;
+  if(axis.hat){
+   // Do not synthesize a direction from the state exposed at connection.
+   if(!memory.sampled&&position>=0)axis.bootPosition=position;
+   if(position!==axis.bootPosition)axis.bootPosition=undefined;
+   if(position>=0&&axis.bootPosition===undefined){
     for(const direction of hatDirections[position])active.add('h:'+i+':'+direction);
    }
-  }else if(Math.abs(axis)>.55&&Math.abs(axis)<=1.02){
-   active.add('a:'+i+':'+Math.sign(axis));
+   continue;
   }
+  if(Math.abs(value)>1.02)continue;
+  const direction=axisDirection(value,axis);
+  if(direction)active.add('a:'+i+':'+direction);
  }
+ memory.sampled=true;
  return active;
 }
 function directionActive(active,direction){

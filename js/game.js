@@ -327,7 +327,7 @@ function frame(ts){
  const elapsed=last?Math.max(0,(ts-last)/1000):0;
  const dt=Math.min(.04,elapsed);
  last=ts;
- pollGamepads(ts);
+ pollGamepads();
  if(phase==='fight'){
   if(!guest){
    if(match.stage==='live')tickCombat(dt,elapsed);

@@ -4,7 +4,8 @@ const activePadIds=[null,null];
 const padSource='gamepad';
 const defaultBindingHint='Selecione uma ação. Depois, pressione o botão ou mova o direcional.';
 const presetNames={custom1:'Personalizado 1',custom2:'Personalizado 2'};
-let deviceSignature='',padFocus=null,capture=null,draft=null,navRepeat=null;
+let deviceSignature='',padFocus=null,capture=null,draft=null,fieldEdit=null;
+const configActions={...padActionNames,menuConfirm:'Confirmar no menu',menuBack:'Voltar no menu'};
 
 function connectedGamepads(){
  try{return Array.from(navigator.getGamepads?.()||[]).filter(pad=>pad?.connected)}
@@ -121,12 +122,14 @@ function renderEditor(){
  const pad=padFor(player);
  const layout=playerLayout(player,pad);
  el('mapping').replaceChildren();
- for(const [action,label] of Object.entries(padActionNames)){
+ for(const [action,label] of Object.entries(configActions)){
   const b=document.createElement('button');
   b.type='button';b.dataset.action=action;
   b.setAttribute('aria-pressed',String(capture?.action===action));
   const binding=document.createElement('small');
-  binding.textContent=actionLabel(action,layout,draft.bindings[action]);
+  binding.textContent=action.startsWith('menu')
+   ?describeInput(draft.bindings[action]||'b:'+(action==='menuConfirm'?layout.confirm:layout.back),layout)
+   :actionLabel(action,layout,draft.bindings[action]);
   b.append(label,binding);
   b.onclick=()=>{
    if(capture?.action===action){cancelCapture('Mapeamento cancelado.');return}
@@ -137,7 +140,7 @@ function renderEditor(){
    }
    capture={player,index:connected.index,action};
    for(const item of el('mapping').children)item.setAttribute('aria-pressed',String(item===b));
-   el('bindingNotice').textContent='Comando para '+label.toLowerCase()+'. Pressione o botão ou mova o direcional. Start cancela.';
+   el('bindingNotice').textContent='Comando para '+label.toLowerCase()+'. Pressione o botão ou mova o direcional. Start ou Select cancela.';
   };
   el('mapping').append(b);
  }
@@ -203,14 +206,16 @@ el('padLayout').onchange=e=>{
  savePreferences();closeEditor();statusTextForProfile('');
  updateInputTest(connectedGamepads());
 };
-el('settings').addEventListener('close',()=>{closeEditor();statusTextForProfile('')});
+el('settings').addEventListener('close',()=>{endFieldEdit(false);closeEditor();statusTextForProfile('')});
+el('net').addEventListener('close',()=>endFieldEdit(false));
 el('settings').addEventListener('cancel',e=>{
+ if(endFieldEdit(false)){e.preventDefault();return}
  if(capture){e.preventDefault();cancelCapture('Mapeamento cancelado.')}
  else if(draft){e.preventDefault();closeEditor(true)}
 });
 
-function padDirection(active){
- return ['up','down','left','right'].find(direction=>directionActive(active,direction))||'';
+function newDirection(active,previous){
+ return ['up','down','left','right'].find(direction=>directionActive(active,direction)&&!directionActive(previous,direction));
 }
 function padScope(){
  if(el('settings').open)return el('settings');
@@ -228,25 +233,47 @@ function padSelect(node){
  padFocus?.classList.remove('pad-focus');
  padFocus=node;node.classList.add('pad-focus');
  node.focus({preventScroll:true});
- node.scrollIntoView({block:'nearest',inline:'nearest'});
+ if(node.getBoundingClientRect().bottom>innerHeight-18||node.getBoundingClientRect().top<12||node.closest('dialog')){
+  node.scrollIntoView({block:'nearest',inline:'nearest'});
+ }
 }
 function adjustField(node,amount){
  if(node instanceof HTMLSelectElement){
   const index=Math.max(0,Math.min(node.options.length-1,node.selectedIndex+amount));
-  node.selectedIndex=index;node.dispatchEvent(new Event('change',{bubbles:true}));
+  node.selectedIndex=index;
  }else{
   node.valueAsNumber=Math.max(Number(node.min),Math.min(Number(node.max),node.valueAsNumber+amount*(Number(node.step)||1)));
   node.dispatchEvent(new Event('input',{bubbles:true}));
  }
 }
+function stepMenu(scope,offset){
+ if(fieldEdit){adjustField(fieldEdit.node,offset);return}
+ const items=menuItems(scope);
+ const index=items.indexOf(document.activeElement);
+ padSelect(items[Math.max(0,Math.min(items.length-1,index+offset))]);
+}
+function endFieldEdit(commit){
+ if(!fieldEdit)return false;
+ const {node,value}=fieldEdit;
+ fieldEdit=null;
+ delete node.dataset.padEditing;
+ if(!commit)node.value=value;
+ else if(value!==node.value)node.dispatchEvent(new Event('change',{bubbles:true}));
+ return true;
+}
+document.addEventListener('focusin',event=>{
+ if(fieldEdit&&fieldEdit.node!==event.target)endFieldEdit(false);
+});
+el('net').addEventListener('cancel',event=>{
+ if(endFieldEdit(false))event.preventDefault();
+});
 function moveFocus(scope,direction){
  const items=menuItems(scope),current=document.activeElement;
  if(!items.includes(current)){padSelect(items[0]);return}
  const horizontal=direction==='left'||direction==='right';
  const sign=direction==='up'||direction==='left'?-1:1;
- if(horizontal&&(current instanceof HTMLSelectElement||current.type==='range')){
-  adjustField(current,sign);return;
- }
+ if(fieldEdit?.node===current){adjustField(current,sign);return}
+ if(horizontal&&current.type==='range'){adjustField(current,sign);return}
  const box=current.getBoundingClientRect();
  let next=null,best=Infinity;
  for(const candidate of items){
@@ -267,12 +294,19 @@ function pressMenuButton(scope){
  const items=menuItems(scope);
  const target=items.includes(document.activeElement)?document.activeElement:items[0];
  if(!target)return;
- if(target instanceof HTMLSelectElement){adjustField(target,1);return}
+ if(target instanceof HTMLSelectElement){
+  if(fieldEdit?.node===target){endFieldEdit(true);return}
+  endFieldEdit(false);
+  fieldEdit={node:target,value:target.value};target.dataset.padEditing='true';
+  padSelect(target);
+  return;
+ }
  if(target===el('incoming')){el('roomKeysBtn').click();return}
  if(target.type==='range'){adjustField(target,1);return}
  padSelect(target);target.click();
 }
 function cancelMenu(){
+ if(endFieldEdit(false))return;
  if(el('settings').open){
   if(draft)closeEditor(true);
   else el('settings').close();
@@ -288,6 +322,19 @@ function cancelMenu(){
 function textIfChanged(node,value){
  if(node.textContent!==value)node.textContent=value;
 }
+function updateMenuHint(pads){
+ const pad=padFor(0,pads)||pads[0];
+ const hint=el('padHints');
+ hint.hidden=!pad;
+ el('padSettingsHint').hidden=!pad;
+ if(!pad)return;
+ const player=Math.max(0,assignedPads.indexOf(pad.index));
+ const layout=playerLayout(player,pad);
+ const bindings=activeProfile(player);
+ const confirm=describeInput(bindings.menuConfirm||'b:'+layout.confirm,layout);
+ const back=describeInput(bindings.menuBack||'b:'+layout.back,layout);
+ textIfChanged(hint,confirm+' Confirmar · '+back+' Voltar · L1/R1 Navegar · Start Configurações');
+}
 function updateInputTest(pads){
  if(!el('settings').open||el('controlsPane').hidden)return;
  const player=editingPlayer();
@@ -298,7 +345,7 @@ function updateInputTest(pads){
   textIfChanged(el('padTest'),'Conecte o controle por USB ou Bluetooth e pressione um botão.');
   return;
  }
- const inputs=[...readPad(pad)].filter(signal=>/^b:|^h:|^a:[01]:/.test(signal));
+ const inputs=[...(padHistory.get(padKey(pad))||[])].filter(signal=>/^b:|^h:|^a:[01]:/.test(signal));
  textIfChanged(el('padDetected'),layout.name+' · Controle '+(pad.index+1));
  textIfChanged(el('padTest'),inputs.length?inputs.map(signal=>describeInput(signal,layout)).join(' · '):'Pressione um botão ou mova o direcional para testar.');
 }
@@ -310,7 +357,7 @@ function handleCapture(pad,edges){
  if(!capture||capture.index!==pad.index||!edges.length)return;
  const {player,action}=capture;
  const layout=playerLayout(player,pad);
- if(edges.includes('b:'+layout.start)){cancelCapture('Mapeamento cancelado.');return}
+ if(edges.includes('b:'+layout.start)||edges.includes('b:'+layout.select)){cancelCapture('Mapeamento cancelado.');return}
  const movement=['left','right','jump','duck'].includes(action);
  const signal=edges.find(value=>value.startsWith('b:'))||(
   movement?edges.find(value=>value.startsWith('h:'))||edges[0]:null
@@ -319,10 +366,22 @@ function handleCapture(pad,edges){
  const bindings=draft.bindings;
  const current=key=>bindings[key]||defaultInput(key,layout);
  const input=new Set([signal]);
- const conflict=Object.keys(padActionNames).find(key=>key!==action&&actionActive(key,input,layout,bindings[key]));
- if(conflict)bindings[conflict]=current(action);
+ const menuAction=action.startsWith('menu');
+ let conflict;
+ if(menuAction){
+  const other=action==='menuConfirm'?'menuBack':'menuConfirm';
+  const initial=action==='menuConfirm'?layout.confirm:layout.back;
+  const otherInitial=other==='menuConfirm'?layout.confirm:layout.back;
+  if(signal===(bindings[other]||'b:'+otherInitial)){
+   conflict=other;
+   bindings[other]=bindings[action]||'b:'+initial;
+  }
+ }else{
+  conflict=Object.keys(padActionNames).find(key=>key!==action&&actionActive(key,input,layout,bindings[key]));
+  if(conflict)bindings[conflict]=current(action);
+ }
  bindings[action]=signal;
- cancelCapture(padActionNames[action]+' · '+describeInput(signal,layout)+(conflict?' · comandos trocados':''));
+ cancelCapture(configActions[action]+' · '+describeInput(signal,layout)+(conflict?' · comandos trocados':''));
 }
 function releaseChangedPads(pads){
  let changed=false;
@@ -345,13 +404,15 @@ function releaseChangedPads(pads){
  }
  return changed;
 }
-function pollGamepads(ts){
+function pollGamepads(){
  const pads=connectedGamepads();
  assignGamepads(pads);
  const changed=releaseChangedPads(pads);
- displayDevices(pads);updateInputTest(pads);
+ displayDevices(pads);
  if(changed&&!el('controlsPane').hidden){if(draft)renderEditor();else renderSummary()}
- for(const key of padHistory.keys())if(!pads.some(pad=>padKey(pad)===key))padHistory.delete(key);
+ for(const key of padHistory.keys()){
+  if(!pads.some(pad=>padKey(pad)===key)){padHistory.delete(key);forgetPadFilter(key)}
+ }
  let menuHandled=false;
  for(const pad of pads){
   const state=readPad(pad);
@@ -364,15 +425,19 @@ function pollGamepads(ts){
   const layout=playerLayout(Math.max(0,player),pad);
   if(capture){handleCapture(pad,edges);continue}
   const start=edges.includes('b:'+layout.start);
+  const select=edges.includes('b:'+layout.select);
+  const bindings=activeProfile(Math.max(0,player));
+  const confirm=edges.includes(bindings.menuConfirm||'b:'+layout.confirm);
+  const back=edges.includes(bindings.menuBack||'b:'+layout.back);
+  if(select){toggleSettingsFromPad();menuHandled=true;continue}
   if(!el('settings').open&&!el('net').open&&phase==='fight'){
    if(start){
-    if(mode==='remote')openSettings();
+    if(mode==='remote')toggleSettingsFromPad();
     else pauseGame();
     menuHandled=true;
     continue;
    }
    if(player<0||(player===1&&mode!=='local'))continue;
-   const bindings=activeProfile(player);
    for(const action of gameActions){
     const binding=bindings[action];
     const active=actionActive(action,state,layout,binding);
@@ -382,14 +447,35 @@ function pollGamepads(ts){
    continue;
   }
   const scope=padScope();
-  if(edges.includes('b:'+layout.back)){cancelMenu();menuHandled=true;continue}
-  if(edges.includes('b:'+layout.confirm)||start){pressMenuButton(scope);menuHandled=true;continue}
-  const direction=padDirection(state);
-  if(!direction){if(navRepeat?.index===pad.index)navRepeat=null;continue}
-  const repeat=navRepeat?.index===pad.index&&navRepeat.direction===direction;
-  if(repeat&&ts<navRepeat.until)continue;
-  navRepeat={index:pad.index,direction,until:ts+(repeat?125:315)};
-  moveFocus(scope,direction);
-  menuHandled=true;
+  if(scope===el('entry')){
+   if(start||confirm){pressMenuButton(scope);menuHandled=true}
+   continue;
+  }
+  if(back){cancelMenu();menuHandled=true;continue}
+  if(start){
+   if(el('net').open)pressMenuButton(scope);
+   else toggleSettingsFromPad();
+   menuHandled=true;
+   continue;
+  }
+  if(confirm){pressMenuButton(scope);menuHandled=true;continue}
+  const direction=newDirection(state,previous);
+  if(direction){moveFocus(scope,direction);menuHandled=true;continue}
+  // Shoulders also move focus on USB adapters that expose no usable D-pad.
+  const leftBumper=edges.includes('b:'+layout.buttons.block);
+  const rightBumper=edges.includes('b:'+layout.buttons.charge);
+  if(leftBumper||rightBumper){
+   stepMenu(scope,leftBumper?-1:1);
+   menuHandled=true;
+  }
  }
+ updateMenuHint(pads);updateInputTest(pads);
+}
+function toggleSettingsFromPad(){
+ if(el('settings').open){endFieldEdit(false);el('settings').close();return}
+ if(el('net').open)return;
+ if(!el('entry').hidden)pressMenuButton(el('entry'));
+ openSettings();
+ showSection('controls');
+ padSelect(el('controlsTab'));
 }
