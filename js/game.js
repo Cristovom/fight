@@ -1,6 +1,7 @@
 const el=id=>document.getElementById(id);
 const moves={},pictures={}, backgrounds={};
-let selected=['palmeiras','boxe'], arena='terminal', mode='cpu', phase='menu', seconds=60, cpuTime=0, ai={}, audio, last=0, guest=false, sendTimer=0;
+const roundLimit=60;
+let selected=['palmeiras','boxe'], arena='terminal', mode='cpu', phase='menu', seconds=roundLimit, cpuTime=0, ai={}, audio, last=0, guest=false, sendTimer=0;
 const input=[{},{}],taps=[{},{}];
 const held=[new Map(),new Map()];
 const tapActions=new Set(['punch','kick','special','jump']);
@@ -104,6 +105,12 @@ function choose(){
  document.querySelectorAll('.pick').forEach(b=>{
   const id=b.dataset.slot===undefined?arena:selected[Number(b.dataset.slot)];
   b.setAttribute('aria-pressed',String(b.dataset.id===id));
+  if(b.dataset.slot==='0'){
+   const champion=arcade&&Object.hasOwn(arcadeRecords.fighters,b.dataset.id);
+   b.classList.toggle('arcade-champion',champion);
+   if(champion)b.setAttribute('aria-description','Campeão do Arcade');
+   else b.removeAttribute('aria-description');
+  }
  });
 }
 el('mode').onchange=choose;
@@ -189,7 +196,7 @@ function overlay(title,button,cb,{detail='',kind='',knockout=false}={}){
 function resetRound(){
  Object.assign(P,mk(440,1,false));
  Object.assign(D,mk(840,-1,true));
- sparks=[];ai={};cpuTime=0;seconds=60;
+ sparks=[];ai={};cpuTime=0;seconds=roundLimit;
  clearInputs();
  match.stage=mode==='train'?'live':'countdown';
  match.remaining=mode==='train'?0:3.45;
@@ -383,6 +390,10 @@ function roundWinner(){
 }
 function endRound(reason){
  const winner=roundWinner();
+ if(arcadeRun){
+  arcadeRun.stats.combatMs+=Math.round((roundLimit-seconds)*1000);
+  if(winner===0&&reason==='ko'&&P.hp===100)arcadeRun.stats.perfect=true;
+ }
  if(winner>=0)match.score[winner]++;
  match.verdict={winner,reason};
  match.stage='between';
@@ -396,7 +407,10 @@ function resultTitle(winner){
 function arcadeResult(winner){
  const score='Resultado · '+match.score.join(' × ');
  if(winner!==0){
-  overlay(winner<0?'Empate':'Derrota', 'Repetir luta', startArcadeFight,{
+  overlay(winner<0?'Empate':'Derrota','Repetir luta',()=>{
+   arcadeRun.stats.retries++;
+   startArcadeFight();
+  },{
    detail:score+' · '+fighters[selected[1]],kind:'arcade-retry',
   });
   return;
@@ -404,9 +418,13 @@ function arcadeResult(winner){
  const {index,fights}=arcadeRun;
  el('arcadeTrack').children[index].classList.add('complete');
  if(index===fights.length-1){
-  overlay('Campeão do Arcade','Voltar à seleção',menu,{
-   detail:fighters[selected[0]]+' venceu '+fights.length+' lutas.',kind:'arcade-clear',
-  });
+  const {record,unlocked}=arcadeRun.completion??=saveArcadeCompletion(arcadeRun);
+  const detail=[
+   fighters[selected[0]]+' venceu '+fights.length+' lutas.',
+   'Tempo em combate · '+formatArcadeTime(arcadeRun.stats.combatMs)+(record?' · Novo recorde!':''),
+  ];
+  if(unlocked.length)detail.push('Desafios concluídos · '+unlocked.join(' · '));
+  overlay('Campeão do Arcade','Voltar à seleção',menu,{detail:detail.join('\n'),kind:'arcade-clear'});
   return;
  }
  overlay('Vitória','Próxima luta',()=>{

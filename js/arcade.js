@@ -20,6 +20,7 @@ function createArcadeRun(lineup,homeArena){
  }
  return {
   index:0,
+  stats:{combatMs:0,retries:0,perfect:false},
   fights:arcadeRoute.map((stage,i)=>({...stage,opponent:i===arcadeRoute.length-1?boss:opponents[i]})),
   home:{lineup:[...lineup],arena:homeArena},
  };

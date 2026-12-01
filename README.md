@@ -1,4 +1,4 @@
-# Pimentas Fight v15
+# Pimentas Fight v16
 
 Extraia o ZIP em uma pasta limpa. Na Vercel, use a pasta que contém `index.html` como raiz do projeto. O jogo é estático e não precisa de etapa de build.
 
@@ -35,7 +35,9 @@ O botão **Tela cheia** e o atalho **F** ocupam a tela quando o navegador permit
 
 Escolha **Arcade · Campanha**, selecione seu lutador e inicie a sequência de cinco lutas contra a CPU. A rota passa pelo Terminal Pimentas, CRT, Sagres, Feira do Rolo e Freeball. A CPU reage mais rápido nas últimas lutas. O chefão é Júnior. Se você jogar com ele, o chefão será Bruno.
 
-Vença a luta para avançar. Empates e derrotas permitem repetir a mesma etapa. A campanha é da sessão atual e termina ao sair para a seleção. Depois de vencer o chefão, a tela de conclusão marca as cinco vitórias.
+Vença a luta para avançar. Empates e derrotas permitem repetir a mesma etapa. A campanha é da sessão atual e termina ao sair para a seleção. Depois de vencer o chefão, a tela de conclusão mostra o tempo em combate, o recorde e os desafios conquistados nessa campanha.
+
+Abra **Recordes e desafios** na seleção do Arcade para consultar títulos e melhores tempos por lutador. O cronômetro soma os rounds jogados, incluindo aqueles de lutas repetidas. Os títulos, recordes e desafios são salvos no navegador. Cada lutador campeão ganha uma estrela na seleção do Arcade.
 
 ## Partidas e salas
 
@@ -50,4 +52,4 @@ O treino continua livre. Os outros modos usam até três rounds de 60 segundos. 
 
 O jogo informa quando a luta está sincronizando ou quando a conexão fica instável. Para sair durante a luta usando o controle, abra as configurações com Start e selecione **Sair da sala**. O anfitrião pode receber outro convidado se alguém sair antes de começar.
 
-O protocolo da v15 é compatível com a v14 no duelo online. O jogo precisa estar hospedado em HTTPS. A sala usa o servidor público EMQX pelo endpoint `wss://broker.emqx.io:8084/mqtt`. Se a rede bloquear esse endereço, os modos locais seguem disponíveis.
+As versões v14, v15 e v16 usam o mesmo protocolo de duelo online. O jogo precisa estar hospedado em HTTPS. A sala usa o servidor público EMQX pelo endpoint `wss://broker.emqx.io:8084/mqtt`. Se a rede bloquear esse endereço, os modos locais seguem disponíveis.

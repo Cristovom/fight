@@ -237,6 +237,7 @@ function newDirection(active,previous){
 function padScope(){
  if(el('settings').open)return el('settings');
  if(el('net').open)return el('net');
+ if(el('records').open)return el('records');
  if(!el('entry').hidden)return el('entry');
  return document.querySelector('main');
 }
@@ -331,6 +332,7 @@ function cancelMenu(){
   return;
  }
  if(el('net').open){el('net').close();return}
+ if(el('records').open){el('records').close();return}
  if(phase==='paused'){pauseGame();return}
  if(phase==='end'){menu();return}
  if(!el('lobby').hidden){

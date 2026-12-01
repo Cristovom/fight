@@ -223,3 +223,32 @@ html:is(:fullscreen,.expanded-game) #lobby{max-width:1440px;margin-inline:auto}
  .hud-meter{grid-template-columns:8ch minmax(0,1fr) 6ch;gap:3px}
  .hud .hud-meter progress{height:7px}
 }
+
+#recordsBtn{width:100%;margin-top:10px}
+#roster button.arcade-champion::after{
+ content:'★';
+ display:grid;place-items:center;
+ position:absolute;top:3px;right:3px;
+ width:23px;height:23px;border-radius:50%;
+ background:#26132d;color:#ffdf70;border:1px solid #ffdf70;
+ font-size:14px;line-height:1;
+}
+#roster button.arcade-champion{position:relative}
+#records{width:min(530px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:clamp(13px,3vw,23px);background:#1e1129;color:#faf0ff;border:1px solid #835aa2;border-radius:14px}
+#records::backdrop{background:#100719ce;backdrop-filter:blur(4px)}
+#records header{justify-content:space-between;gap:6px;padding:0;letter-spacing:0}
+#records h2{margin:0;color:#ffda62;font:bold italic clamp(18px,4vw,26px)/1.2 Arial,sans-serif}
+#recordsSummary{margin:7px 0 13px;color:#e9d8f0;font-size:14px}
+#records table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.25}
+#records th,#records td{padding:6px 5px;border-bottom:1px solid #50385f;text-align:left}
+#records th:nth-child(n+2),#records td{text-align:right}
+#records thead{color:#dcc6ee}
+#records td{font-variant-numeric:tabular-nums}
+#records td:last-child{color:#a5eeea}
+#records h3{margin:15px 0 8px;color:#ffda62}
+#arcadeChallenges{display:grid;gap:6px;list-style:none;padding:0;margin:0}
+#arcadeChallenges li{display:grid;grid-template-columns:1fr auto;gap:3px 8px;padding:8px 9px;background:#2d1c3b;border-radius:7px;font-size:13px}
+#arcadeChallenges li span{font-weight:bold;color:#e9caed}
+#arcadeChallenges li span.earned{color:#a5eecc}
+#arcadeChallenges li p{grid-column:1/-1;margin:0;color:#eee0f1}
+#message[data-kind="arcade-clear"] #messageDetail{white-space:pre-line;margin-inline:10px}
