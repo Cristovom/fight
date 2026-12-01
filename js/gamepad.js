@@ -103,19 +103,19 @@ function renderSummary(){
  }
 }
 function showSection(section){
- const controls=section==='controls';
- el('audioPane').hidden=controls;
- el('controlsPane').hidden=!controls;
- el('audioTab').setAttribute('aria-pressed',String(!controls));
- el('controlsTab').setAttribute('aria-pressed',String(controls));
- if(!controls){endCalibration();cancelCapture()}
- if(controls){
+ for(const name of ['audio','controls','display']){
+  el(name+'Pane').hidden=name!==section;
+  el(name+'Tab').setAttribute('aria-pressed',String(name===section));
+ }
+ if(section!=='controls'){endCalibration();cancelCapture()}
+ else{
   const pads=connectedGamepads();
   assignGamepads(pads);displayDevices(pads);updatePresetFields();renderSummary();updateInputTest(pads);
  }
 }
-el('audioTab').onclick=()=>showSection('audio');
-el('controlsTab').onclick=()=>showSection('controls');
+for(const section of ['audio','controls','display']){
+ el(section+'Tab').onclick=()=>showSection(section);
+}
 
 function statusTextForProfile(message){
  const notice=el('profileNotice');

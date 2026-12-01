@@ -141,3 +141,85 @@ select[data-pad-editing=true]{outline-color:#64e7d6;border-color:#64e7d6}
  #arcadeRoute{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
  #arcadeHud{font-size:10px}
 }
+
+#net{width:min(500px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:22px;background:#1e1129;border:1px solid #835aa2;border-radius:14px;color:#faf0ff}
+#net::backdrop{background:#100719b8;backdrop-filter:blur(4px)}
+#net h2{margin:0 0 16px;color:#ffda62;font-style:italic}
+#net label{margin:0;display:grid;gap:6px;color:#eddef7;font-weight:700;font-size:13px}
+#net input{width:100%;margin:0;background:#140c1c;color:#fff;border-color:#604575;font:700 16px monospace;text-transform:uppercase}
+#net #roomCode{text-transform:none;color:#ffe48c}
+#joinRoom{margin-top:16px;padding-top:16px;border-top:1px solid #583b6d}
+#net .actions{display:flex;flex-wrap:wrap;gap:7px;margin:9px 0}
+.room-lineup{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
+.room-lineup div{padding:9px;background:#2e1d3b;border:1px solid #513563;border-radius:7px}
+.room-lineup dt{font-size:12px;color:#e7cbe7}
+.room-lineup dd{margin:3px 0 0;color:#fff;font-weight:700}
+#netStatus{margin:12px 0;color:#f6dfaa;font-size:14px}
+#netStatus:empty{display:none}
+#closeNet{margin-top:10px}
+#connectionNotice{color:#8ff0d1;font:700 12px monospace}
+#leaveOnline{margin:0 22px 10px;color:#ffe0ed;border-color:#946480}
+@media(max-width:480px){#leaveOnline{margin-inline:15px}}
+
+/* Keep the score above the stage so it stays readable at every arena scale. */
+.hud{
+ position:relative;
+ inset:auto;
+ display:grid;
+ grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+ gap:8px;
+ align-items:stretch;
+ padding:0;
+ margin:0 0 8px;
+}
+.hud>.fighter-hud{
+ padding:7px 10px 7px 56px;
+ border:1px solid #8e5da2;
+ border-radius:6px;
+ background:#20142b;
+ box-shadow:none;
+ transform:none;
+ min-width:0;
+ text-align:left;
+}
+.hud>.fighter-hud:last-child{padding:7px 56px 7px 10px}
+.fighter-hud b{display:block;margin-bottom:4px;color:#fff;font-size:clamp(12px,1.5vw,17px);line-height:1.2;overflow-wrap:anywhere}
+.hud .fighter-hud b::before{content:none}
+.hud-face{position:absolute;inset:0 auto 0 0;width:46px;height:100%;object-fit:cover;object-position:center top;border-radius:5px 0 0 5px;background:#b69bf6}
+.hud .fighter-hud:last-child .hud-face{left:auto;right:0;border-radius:0 5px 5px 0}
+.hud-meter{display:grid;grid-template-columns:8.5ch minmax(0,1fr) 6ch;gap:6px;align-items:center;color:#eee3f9;font:700 clamp(9px,1.2vw,12px)/1.4 monospace}
+.hud-meter+.hud-meter{margin-top:3px}
+.hud-meter span{text-align:right;color:#fff;font-variant-numeric:tabular-nums}
+.hud .hud-meter progress{appearance:none;width:100%;height:8px;background:#40324b;border:0;border-radius:2px;overflow:hidden}
+.hud-meter progress::-webkit-progress-bar{background:#40324b}
+.hud-meter progress::-webkit-progress-value{background:#9be861}
+.hud-meter progress::-moz-progress-bar{background:#9be861}
+.hud-meter.special progress::-webkit-progress-value{background:#51e4ed}
+.hud-meter.special progress::-moz-progress-bar{background:#51e4ed}
+.hud-meter.special span{color:#9ff6fa}
+.hud>.round-board{padding:3px 9px;align-content:center;color:#f4dcff}
+.round-board #clock{font-size:clamp(24px,3.3vw,40px);font-variant-numeric:tabular-nums}
+#clock.time-low{color:#ffb3be}
+#roundScore:empty{display:none}
+
+.settings-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+.display-prefs{display:grid;gap:9px}
+.display-prefs select{display:block;width:100%;margin-top:5px;min-height:40px}
+.display-prefs p{margin:0;color:#ead8ee;font-size:13px}
+.display-prefs button{justify-self:start;margin-top:5px}
+#fullscreenBtn{white-space:nowrap}
+html:is(:fullscreen,.expanded-game) body{min-height:100dvh}
+html:is(:fullscreen,.expanded-game) main{max-width:none;padding-inline:clamp(8px,2vw,30px)}
+html:is(:fullscreen,.expanded-game) #match{width:min(100%,max(620px,calc((100dvh - 245px) * 16 / 9)));margin-inline:auto}
+html:is(:fullscreen,.expanded-game) #lobby{max-width:1440px;margin-inline:auto}
+.reduced-visuals *, .reduced-visuals *::before, .reduced-visuals *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+.reduced-visuals #message.knockout::before{content:'K.O.';width:auto;height:auto;background:none;color:#ffd77a;text-shadow:none;font:bold italic clamp(38px,8vw,90px)/1 Arial,sans-serif}
+
+@media(max-width:650px){
+ .hud{gap:4px;margin-bottom:5px}
+ .hud>.fighter-hud,.hud>.fighter-hud:last-child{padding:4px}
+ .hud>.round-board{padding:3px 4px}
+ .hud-face{display:none}
+ .hud-meter{grid-template-columns:8ch minmax(0,1fr) 6ch;gap:3px}
+ .hud .hud-meter progress{height:7px}
+}

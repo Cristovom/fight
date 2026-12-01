@@ -74,7 +74,8 @@ function openSettings(){
  if(resumeAfterSettings)pauseGame();
  clearInputs(mode==='remote'&&!guest?0:undefined);
  refreshSliders();
- el('onlineSettingsNote').hidden=!(mode==='remote'&&phase==='fight');
+ const online=mode==='remote'&&phase==='fight';
+ el('onlineSettingsNote').hidden=el('leaveOnline').hidden=!online;
  el('mute').checked=settings.muted;
  panel.showModal();
 }
@@ -99,7 +100,7 @@ function choose(){
  el('arcadeInfo').hidden=!arcade;
  el('arenaTitle').hidden=el('arenas').hidden=arcade;
  el('arenaTitle').textContent='Arena · '+stages[arena];
- if(!el('play').disabled)el('play').textContent=arcade?'Iniciar Arcade':'Jogar';
+ if(!el('play').disabled)el('play').textContent=arcade?'Iniciar Arcade':el('mode').value==='remote'&&el('lobby').dataset.invite?'Abrir convite':'Jogar';
  document.querySelectorAll('.pick').forEach(b=>{
   const id=b.dataset.slot===undefined?arena:selected[Number(b.dataset.slot)];
   b.setAttribute('aria-pressed',String(b.dataset.id===id));
@@ -205,10 +206,12 @@ function start(){
  el('pause').hidden=mode==='remote';
  el('pause').textContent='Pausar';
  el('controlNotice').hidden=true;
+ el('connectionNotice').hidden=mode!=='remote';
+ if(mode==='remote')el('connectionNotice').textContent='Online · Conectado';
  match.score=[0,0];match.round=1;
  resetRematch();
  for(const [i,id] of selected.entries()){
-  el(i?'rightName':'leftName').style.setProperty('--face','url(assets/fighters/'+id+'-face.webp)');
+  el(i?'rightFace':'leftFace').src='assets/fighters/'+id+'-face.webp';
  }
  el('leftName').textContent='P1 · '+fighters[selected[0]];
  const opponent=arcadeRun?.index===arcadeRoute.length-1?'CHEFÃO':
@@ -247,7 +250,7 @@ function menu(){
   arena=arcadeRun.home.arena;
   arcadeRun=null;
  }
- disconnect();guest=false;phase='menu';
+ disconnect(true);restoreOnlineSelection();guest=false;phase='menu';
  el('match').hidden=true;el('lobby').hidden=false;
  clearInputs();choose();el('play').focus({preventScroll:true});
 }
@@ -303,7 +306,7 @@ function drawPlayer(f,index){
  const crouched=f.anim==='agachado';
  const act=crouched||f.anim==='idle'||f.anim==='especial'?'defesa':f.anim;
  const jump=act==='pulo'?Math.sin(Math.PI*Math.min(1,f.t*FPS.pulo/8))*220:0;
- const breath=f.anim==='idle'&&f.statusTime<=0?(1-Math.cos(f.t*4.8))/2:0;
+ const breath=!reducedVisuals&&f.anim==='idle'&&f.statusTime<=0?(1-Math.cos(f.t*4.8))/2:0;
  ctx.save();
  // Scale around the planted feet so the shoulders move without sliding the stance.
  ctx.translate(f.x,GY-jump);
@@ -322,7 +325,54 @@ function drawPlayer(f,index){
  }
  ctx.restore();
 }
-function render(dt){ctx.drawImage(backgrounds[arena],0,0,W,720);drawPlayer(P,0);drawPlayer(D,1);drawEffects(P,D,0);drawEffects(D,P,1);ctx.textAlign='center';ctx.font='italic bold 28px Arial';for(const s of sparks){ctx.lineWidth=5;ctx.strokeStyle='#171822';if(s.txt==='POW!'||s.txt==='PAF!'){const img=fxImages[s.txt==='POW!'?'pancada':'pow'];if(img.complete&&img.naturalWidth){ctx.drawImage(img,s.x-65,s.y-95,130,75);continue}}ctx.strokeText(s.txt,s.x,s.y-s.t*75);ctx.fillStyle=s.c;ctx.fillText(s.txt,s.x,s.y-s.t*75)}sparks=sparks.filter(s=>(s.t+=dt)<.45);el('energy1').value=P.energy;el('energy2').value=D.energy;el('hp1').value=P.hp;el('hp2').value=D.hp;el('clock').textContent=mode==='train'?'∞':Math.ceil(seconds)}
+function drawImpact(s){
+ const isHit=s.txt==='POW!'||s.txt==='PAF!';
+ if(reducedVisuals){
+  drawFightCue(isHit?'ACERTOU':s.txt,s.x,s.y-28);
+  return;
+ }
+ if(isHit){
+  const image=fxImages[s.txt==='POW!'?'pancada':'pow'];
+  if(image.complete&&image.naturalWidth){
+   ctx.drawImage(image,s.x-65,s.y-95,130,75);
+   return;
+  }
+ }
+ const y=s.y-s.t*75;
+ ctx.textAlign='center';
+ ctx.font='italic bold 28px Arial';
+ ctx.lineWidth=5;
+ ctx.strokeStyle='#171822';
+ ctx.strokeText(s.txt,s.x,y);
+ ctx.fillStyle=s.c;
+ ctx.fillText(s.txt,s.x,y);
+}
+function updateHudMeter(id,value,special){
+ const meter=el(id);
+ if(meter.value!==value)meter.value=value;
+ const ready=special&&value>=100;
+ const text=ready?'PRONTO':special?Math.floor(value)+'%':String(Math.ceil(value));
+ textIfChanged(el(id+'Value'),text);
+ if(special&&meter.hasAttribute('aria-valuetext')!==ready){
+  if(ready)meter.setAttribute('aria-valuetext','Especial pronto');
+  else meter.removeAttribute('aria-valuetext');
+ }
+}
+function render(dt){
+ ctx.drawImage(backgrounds[arena],0,0,W,720);
+ drawPlayer(P,0);drawPlayer(D,1);
+ drawEffects(P,D,0);drawEffects(D,P,1);
+ for(const spark of reducedVisuals?sparks.slice(-1):sparks)drawImpact(spark);
+ sparks=sparks.filter(s=>(s.t+=dt)<.45);
+ updateHudMeter('hp1',P.hp,false);
+ updateHudMeter('hp2',D.hp,false);
+ updateHudMeter('energy1',P.energy,true);
+ updateHudMeter('energy2',D.energy,true);
+ const time=mode==='train'?'∞':String(Math.max(0,Math.ceil(seconds))).padStart(2,'0');
+ const clock=el('clock');
+ textIfChanged(clock,time);
+ clock.classList.toggle('time-low',mode!=='train'&&seconds<=10);
+}
 function renderMatchHud(){
  el('roundLabel').textContent=mode==='train'?'Treino':'ROUND '+match.round;
  el('roundScore').textContent=mode==='train'?'':match.score.join(' × ');
@@ -432,11 +482,9 @@ function frame(ts){
   if(!guest){
    if(match.stage==='live')tickCombat(dt,elapsed);
    else advanceSequence(elapsed);
-   if(mode==='remote'&&((sendTimer-=dt)<=0||phase==='end')){
-    sendTimer=.04;
-    netSend({type:'state',P,D,seconds,match,sparks});
-   }
+
   }
+  if(mode==='remote')onlineFrame(dt);
   taps[0]={};taps[1]={};
   render(dt);
  }
@@ -456,6 +504,7 @@ async function init(){
   el('play').focus({preventScroll:true});
  }
  delete el('lobby').dataset.openedWhileLoading;
+ openRoomInvite();
 }
 addEventListener('DOMContentLoaded',()=>requestAnimationFrame(frame),{once:true});
 init().catch(error=>{

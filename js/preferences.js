@@ -11,6 +11,7 @@ function loadPreferences(){
   master:volumeSetting(saved.master,defaultSettings.master),
   music:volumeSetting(saved.music,defaultSettings.music),
   effects:volumeSetting(saved.effects,defaultSettings.effects),
+  visualEffects:['full','reduced'].includes(saved.visualEffects)?saved.visualEffects:'system',
   muted:typeof saved.muted==='boolean'?saved.muted:defaultSettings.muted,
   devices:[0,1].map(i=>typeof saved.devices?.[i]==='string'?saved.devices[i]:'auto'),
   padCalibration:saved.padCalibration&&typeof saved.padCalibration==='object'?saved.padCalibration:{},

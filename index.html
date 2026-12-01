@@ -1,10 +1,45 @@
 <!doctype html>
 <html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#11121a"><title>Pimentas Fight • Arcade</title><link rel="stylesheet" href="css/style.css">
 <body><main>
-<header><span class="mark">PF</span><strong>BRUNO OTARIO - FIGHT</strong><span class="region">GUARULHOS / SP</span><button id="settingsBtn" aria-haspopup="dialog">Configurações</button><button id="audioBtn" aria-pressed="false">Som desligado</button></header>
+<header><span class="mark">PF</span><strong>PIMENTAS FIGHT</strong><span class="region">GUARULHOS / SP</span><button id="settingsBtn" aria-haspopup="dialog">Configurações</button><button id="fullscreenBtn" type="button" aria-pressed="false" title="Atalho F">Tela cheia</button><button id="audioBtn" aria-pressed="false">Som desligado</button></header>
 <audio id="music" src="assets/audio/pimentas-arcade.mp3" preload="none" loop></audio>
-<button id="entry" aria-label="Pressione qualquer botão para iniciar" autofocus><img src="assets/ui/start.webp" alt="Pimentas Fight"><span class="entry-prompt">Pressione qualquer botão para iniciar</span></button><section id="lobby" hidden><h1>Selecione o lutador</h1><p id="padHints" hidden></p><div class="duel"><div id="roster"></div><div class="versus"><figure><figcaption id="n0"></figcaption><img id="h0"></figure><img class="vs" src="assets/ui/versus.webp" alt="versus"><figure><figcaption id="n1"></figcaption><img id="h1"></figure></div><div id="roster2"></div><aside id="arcadeInfo" hidden aria-labelledby="arcadeHeading"><h2 id="arcadeHeading">Campanha Arcade</h2><p>Vença cinco lutas contra a CPU.</p><ol id="arcadeRoute"></ol></aside></div><h2 id="arenaTitle"></h2><div id="arenas"></div><div class="foot"><label>Modo de jogo<select id="mode"><option value="cpu">Solo · Contra a máquina</option><option value="arcade">Arcade · Campanha</option><option value="local">Duelo local</option><option value="train">Treino livre</option><option value="remote">Duelo · Pela internet</option></select></label><button id="play" class="hot" disabled>Carregando…</button></div></section><section id="match" hidden><div id="arcadeHud" hidden><span id="arcadeStep"></span><span id="arcadeArena"></span><div id="arcadeTrack" aria-hidden="true"></div></div><div class="hud"><div><b id="leftName"></b><progress id="hp1" max="100"></progress><label class="meter">ESPECIAL <progress id="energy1" max="100"></progress></label></div><div class="round-board"><span id="roundLabel"></span><strong aria-label="Tempo restante" id="clock"></strong><span id="roundScore"></span></div><div><b id="rightName"></b><progress id="hp2" max="100"></progress><label class="meter">ESPECIAL <progress id="energy2" max="100"></progress></label></div></div><div class="screen"><canvas id="c" width="1280" height="720" aria-label="Arena de luta"></canvas><div id="message" hidden><h2 id="msg"></h2><p id="messageDetail" hidden></p><button class="hot" id="again">Jogar de novo</button></div></div><div id="pads"></div><footer><span id="help"></span><button id="pause">Pausar</button><button id="exit">Seleção</button><span id="controlNotice" role="status" hidden></span></footer></section>
-<dialog id="net"><h2>Duelo pela internet</h2><p>Crie uma sala e envie o código para o outro jogador. Cada um escolhe seu lutador antes de entrar.</p><button id="host">Criar sala</button><label>Código da sala<input id="incoming" maxlength="12" autocomplete="off" spellcheck="false" placeholder="XXXXX-XXXXX"></label><div class="actions"><button id="roomKeysBtn" aria-expanded="false">Digitar código</button><button id="accept">Entrar na sala</button><button id="copy" hidden>Copiar código</button></div><div id="roomKeys" hidden></div><p role="status" id="netStatus"></p><button id="closeNet">Voltar</button></dialog>
+<button id="entry" aria-label="Pressione qualquer botão para iniciar" autofocus><img src="assets/ui/start.webp" alt="Pimentas Fight"><span class="entry-prompt">Pressione qualquer botão para iniciar</span></button><section id="lobby" hidden><h1>Selecione o lutador</h1><p id="padHints" hidden></p><div class="duel"><div id="roster"></div><div class="versus"><figure><figcaption id="n0"></figcaption><img id="h0"></figure><img class="vs" src="assets/ui/versus.webp" alt="versus"><figure><figcaption id="n1"></figcaption><img id="h1"></figure></div><div id="roster2"></div><aside id="arcadeInfo" hidden aria-labelledby="arcadeHeading"><h2 id="arcadeHeading">Campanha Arcade</h2><p>Vença cinco lutas contra a CPU.</p><ol id="arcadeRoute"></ol></aside></div><h2 id="arenaTitle"></h2><div id="arenas"></div><div class="foot"><label>Modo de jogo<select id="mode"><option value="cpu">Solo · Contra a máquina</option><option value="arcade">Arcade · Campanha</option><option value="local">Duelo local</option><option value="train">Treino livre</option><option value="remote">Duelo · Pela internet</option></select></label><button id="play" class="hot" disabled>Carregando…</button></div></section><section id="match" hidden><div id="arcadeHud" hidden><span id="arcadeStep"></span><span id="arcadeArena"></span><div id="arcadeTrack" aria-hidden="true"></div></div><div class="hud">
+ <div class="fighter-hud">
+  <img class="hud-face" id="leftFace" alt=""><b id="leftName"></b>
+  <div class="hud-meter"><label for="hp1">Vida</label><progress id="hp1" aria-label="Vida do lutador à esquerda" max="100" value="100"></progress><span id="hp1Value" aria-hidden="true">100</span></div>
+  <div class="hud-meter special"><label for="energy1">Especial</label><progress id="energy1" aria-label="Especial do lutador à esquerda" max="100" value="0"></progress><span id="energy1Value" aria-hidden="true">0%</span></div>
+ </div>
+ <div class="round-board">
+  <span id="roundLabel"></span><strong id="clock" role="timer" aria-label="Tempo restante"></strong><span id="roundScore"></span>
+ </div>
+ <div class="fighter-hud">
+  <img class="hud-face" id="rightFace" alt=""><b id="rightName"></b>
+  <div class="hud-meter"><label for="hp2">Vida</label><progress id="hp2" aria-label="Vida do lutador à direita" max="100" value="100"></progress><span id="hp2Value" aria-hidden="true">100</span></div>
+  <div class="hud-meter special"><label for="energy2">Especial</label><progress id="energy2" aria-label="Especial do lutador à direita" max="100" value="0"></progress><span id="energy2Value" aria-hidden="true">0%</span></div>
+ </div>
+</div><div class="screen"><canvas id="c" width="1280" height="720" aria-label="Arena de luta"></canvas><div id="message" hidden><h2 id="msg"></h2><p id="messageDetail" hidden></p><button class="hot" id="again">Jogar de novo</button></div></div><div id="pads"></div><footer><span id="help"></span><button id="pause">Pausar</button><button id="exit">Seleção</button><span id="connectionNotice" role="status" hidden></span><span id="controlNotice" role="status" hidden></span></footer></section>
+<dialog id="net" aria-labelledby="netTitle">
+ <h2 id="netTitle">Duelo online</h2>
+ <div id="roomSetup">
+  <button type="button" id="host" class="hot">Criar sala</button>
+  <form id="joinRoom">
+   <label>Código da sala<input id="incoming" maxlength="16" autocomplete="off" spellcheck="false" placeholder="XXXXX-XXXXX"></label>
+   <div class="actions">
+    <button type="button" id="roomKeysBtn" aria-expanded="false">Digitar com controle</button>
+    <button id="accept" type="submit">Entrar na sala</button>
+   </div>
+   <div id="roomKeys" hidden></div>
+  </form>
+ </div>
+ <div id="roomLobby" hidden>
+  <label>Código da sala<input id="roomCode" readonly tabindex="-1"></label>
+  <div class="actions"><button id="copy" type="button">Copiar código</button><button id="copyInvite" type="button">Copiar convite</button></div>
+  <dl class="room-lineup"><div><dt>Seu lutador</dt><dd id="roomFighter"></dd></div><div><dt>Adversário</dt><dd id="roomOpponent"></dd></div></dl>
+  <button id="startOnline" type="button" class="hot" hidden>Iniciar luta</button>
+ </div>
+ <p role="status" id="netStatus"></p>
+ <button id="closeNet" type="button">Voltar</button>
+</dialog>
 <dialog id="settings" aria-labelledby="settingsTitle">
  <header class="settings-head">
   <h2 id="settingsTitle">Configurações</h2>
@@ -13,14 +48,30 @@
  <div class="settings-tabs" aria-label="Seções de configurações">
   <button type="button" id="audioTab" aria-pressed="true" aria-controls="audioPane">Áudio</button>
   <button type="button" id="controlsTab" aria-pressed="false" aria-controls="controlsPane">Controles</button>
+  <button type="button" id="displayTab" aria-pressed="false" aria-controls="displayPane">Tela</button>
  </div>
  <p id="padSettingsHint" hidden>Confirme para editar uma lista. Mova o direcional e confirme novamente para aplicar.</p>
  <p id="onlineSettingsNote" hidden>A luta online continua com o painel aberto.</p>
+ <button id="leaveOnline" type="button" hidden>Sair da sala</button>
  <div id="audioPane" class="settings-pane">
   <label class="settings-volume">Volume geral <output id="masterValue" for="volumeMaster"></output><input id="volumeMaster" type="range" min="0" max="100" step="5"></label>
   <label class="settings-volume">Música <output id="musicValue" for="volumeMusic"></output><input id="volumeMusic" type="range" min="0" max="100" step="5"></label>
   <label class="settings-volume">Efeitos <output id="effectsValue" for="volumeEffects"></output><input id="volumeEffects" type="range" min="0" max="100" step="5"></label>
   <label class="settings-mute"><input id="mute" type="checkbox"> Silenciar tudo</label>
+ </div>
+ <div id="displayPane" class="settings-pane" hidden>
+  <div class="display-prefs">
+   <label>Efeitos visuais
+    <select id="visualEffects" aria-describedby="effectsHint">
+     <option value="system">Usar preferência do sistema</option>
+     <option value="full">Completos</option>
+     <option value="reduced">Reduzidos</option>
+    </select>
+   </label>
+   <p id="effectsHint">No modo reduzido, os avisos continuam visíveis com menos brilhos, partículas e movimentos decorativos.</p>
+   <button id="fullscreenSetting" type="button" aria-pressed="false">Tela cheia</button>
+   <p id="fullscreenHint" role="status"></p>
+  </div>
  </div>
  <div id="controlsPane" class="settings-pane" hidden>
   <div class="controls-top">
@@ -57,4 +108,4 @@
   <p id="profileNotice" role="status" hidden></p>
  </div>
 </dialog>
-</main><script src="js/sprites.js"></script><script src="js/catalog.js"></script><script src="js/arcade.js"></script><script src="js/combat.js"></script><script src="js/effects.js"></script><script src="js/preferences.js"></script><script src="js/game.js"></script><script src="js/pad-layouts.js"></script><script src="js/gamepad.js"></script><script src="js/pad-calibration.js"></script><script src="js/relay.js"></script><script src="js/online.js"></script></body></html>
+</main><script src="js/sprites.js"></script><script src="js/catalog.js"></script><script src="js/arcade.js"></script><script src="js/combat.js"></script><script src="js/effects.js"></script><script src="js/preferences.js"></script><script src="js/game.js"></script><script src="js/display.js"></script><script src="js/pad-layouts.js"></script><script src="js/gamepad.js"></script><script src="js/pad-calibration.js"></script><script src="js/relay.js"></script><script src="js/online.js"></script></body></html>

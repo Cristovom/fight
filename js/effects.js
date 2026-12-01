@@ -13,7 +13,24 @@ async function loadSpecialArt(){
   art[id]=img;
  }));
 }
+function drawFightCue(text,x,y){
+ ctx.save();
+ ctx.font='bold 19px sans-serif';
+ ctx.textAlign='center';
+ const width=ctx.measureText(text).width+22;
+ const center=Math.min(W-width/2-4,Math.max(width/2+4,x));
+ ctx.fillStyle='#21172c';
+ ctx.fillRect(center-width/2,y-22,width,29);
+ ctx.fillStyle='#ffe19a';
+ ctx.fillText(text,center,y);
+ ctx.restore();
+}
 function drawCharge(f,id){
+ if(reducedVisuals){
+  paint(id+'-charge',f.x,GY,260,f.dir);
+  drawFightCue('CARREGANDO',f.x,GY-280);
+  return;
+ }
  const pulse=.5+.5*Math.sin(f.t*12);
  const center=GY-129;
  ctx.save();
@@ -39,9 +56,13 @@ function drawCharge(f,id){
 function paint(id,x,y,height,dir=1,angle=0){const im=art[id];if(!im)return;const w=im.width*height/im.height;ctx.save();ctx.translate(x,y);ctx.scale(dir,1);ctx.rotate(angle);ctx.drawImage(im,-w/2,-height,w,height);ctx.restore()}
 function drawSignature(f,id){
  if(id==='boxe'){paint('boxe-charge',f.x,GY,260,f.dir);return true}
- if(!art[id+'-sp0'])return false;const t=Math.min(1,f.t/1.6),step=t<.26?0:t<.64?1:2;const hop=id==='palmeiras'?Math.sin(t*Math.PI):0;let height=280;if(id==='shorts'&&step<2||id==='palmeiras')height=step===1?205:220;if(id==='oculos'&&step===1)height=320;paint(id+'-sp'+step,f.x-hop*90*f.dir,GY-hop*145,height,f.dir);return true}
+ if(!art[id+'-sp0'])return false;const t=Math.min(1,f.t/1.6),step=t<.26?0:t<.64?1:2;const hop=id==='palmeiras'&&!reducedVisuals?Math.sin(t*Math.PI):0;let height=280;if(id==='shorts'&&step<2||id==='palmeiras')height=step===1?205:220;if(id==='oculos'&&step===1)height=320;paint(id+'-sp'+step,f.x-hop*90*f.dir,GY-hop*145,height,f.dir);return true}
 const stunFrames=[0,1,2,1];
 function drawStunned(f,id){
+ if(reducedVisuals){
+  paint(id+'-stun0',f.x,GY,285,f.dir);
+  return;
+ }
  const elapsed=STUN_DURATION-f.statusTime;
  const frame=stunFrames[Math.floor(Math.max(0,elapsed)*7)%stunFrames.length];
  const sway=Math.sin(elapsed*Math.PI*3.5)*4;
@@ -50,6 +71,11 @@ function drawStunned(f,id){
 
 function drawCondition(f){
  if(f.statusTime<=0||f.hp<=0)return;
+ if(reducedVisuals){
+  const label=f.statusKind===2?'SONO':'ATORDOADO';
+  drawFightCue(label+' '+Math.ceil(f.statusTime),f.x,GY-312);
+  return;
+ }
  ctx.save();
  ctx.fillStyle='#ffdb70';
  ctx.strokeStyle='#321f3d';
@@ -85,6 +111,10 @@ function passThrough(progress,impact,entry,exit){
 function drawEffects(f,d,i){
  drawCondition(f);
  if(f.anim!=='especial')return;
+ if(reducedVisuals){
+  drawFightCue('ESPECIAL',f.x,GY-340);
+  return;
+ }
  const id=selected[i],t=Math.min(1,f.t/1.6),dir=f.dir;
  const flight=Math.max(0,Math.min(1,(t-.48)/.37)),x=f.x+(d.x-f.x)*flight;
  if(id==='boxe'){

@@ -1,4 +1,4 @@
-# Pimentas Fight v13
+# Pimentas Fight v15
 
 Extraia o ZIP em uma pasta limpa. Na Vercel, use a pasta que contém `index.html` como raiz do projeto. O jogo é estático e não precisa de etapa de build.
 
@@ -25,6 +25,12 @@ Conecte o controle por USB ou Bluetooth e pressione qualquer botão na abertura.
 - **Combate (PlayStation)** — direcional ou analógico para mover, X para pular, □ para soco, ○ para chute, R3 ou ↓ para abaixar, L1 para defender, R1 para carregar e △ para especial.
 - **Duelo local** — use teclado, teclado com controle ou dois controles.
 
+## Tela e efeitos
+
+Abra **Configurações → Tela** para ajustar os efeitos. A opção **Usar preferência do sistema** acompanha o ajuste de movimento reduzido do dispositivo. **Reduzidos** diminui os brilhos e as animações decorativas dos impactos e especiais e mantém os avisos de combate em texto. A preferência fica salva no navegador.
+
+O botão **Tela cheia** e o atalho **F** ocupam a tela quando o navegador permite. Se a confirmação vier do gamepad sem a permissão de tela cheia, o jogo usa o modo ampliado dentro da janela. Pressione **F** ou use o mesmo botão para voltar.
+
 ## Modo Arcade
 
 Escolha **Arcade · Campanha**, selecione seu lutador e inicie a sequência de cinco lutas contra a CPU. A rota passa pelo Terminal Pimentas, CRT, Sagres, Feira do Rolo e Freeball. A CPU reage mais rápido nas últimas lutas. O chefão é Júnior. Se você jogar com ele, o chefão será Bruno.
@@ -35,4 +41,13 @@ Vença a luta para avançar. Empates e derrotas permitem repetir a mesma etapa. 
 
 O treino continua livre. Os outros modos usam até três rounds de 60 segundos. A série termina ao chegar a duas vitórias ou após o terceiro round. Em caso de tempo esgotado, vence quem tiver mais vida. Rounds empatados não dão ponto.
 
-O duelo online usa o código de sala. Os dois jogadores devem abrir esta mesma versão para entrar na mesma sala.
+## Duelo online
+
+1. Selecione seu lutador e **Duelo · Pela internet**. O anfitrião também escolhe a arena.
+2. Um jogador escolhe **Criar sala**. Compartilhe o código ou use **Copiar convite**.
+3. O convidado pode abrir o link, escolher seu lutador e usar **Abrir convite**. Também é possível digitar o código em **Entrar na sala**.
+4. Quando o adversário entrar, o anfitrião seleciona **Iniciar luta**. A revanche começa depois da confirmação dos dois jogadores.
+
+O jogo informa quando a luta está sincronizando ou quando a conexão fica instável. Para sair durante a luta usando o controle, abra as configurações com Start e selecione **Sair da sala**. O anfitrião pode receber outro convidado se alguém sair antes de começar.
+
+O protocolo da v15 é compatível com a v14 no duelo online. O jogo precisa estar hospedado em HTTPS. A sala usa o servidor público EMQX pelo endpoint `wss://broker.emqx.io:8084/mqtt`. Se a rede bloquear esse endereço, os modos locais seguem disponíveis.
