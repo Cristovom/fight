@@ -1,7 +1,11 @@
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 const W=1280,GY=655,FPS={especial:2.5,queda:5,andar:12,soco:16,chute:14,pulo:11,dano:12,defesa:16};
 const STUN_DURATION=5;
-const ACT={especial:{f:[2],reach:1280,dmg:19},soco:{f:[4,5],reach:170,dmg:6},chute:{f:[5],reach:205,dmg:10}};
+const ACT={
+ especial:{f:[2],reach:1280,dmg:19},
+ soco:{f:[4,5],reach:170,dmg:6,energyGain:4},
+ chute:{f:[5],reach:205,dmg:10,energyGain:6},
+};
 const keys={},press={};let guardDummy=false,sparks=[];
 function load(){const ps=[];for(const k in A){if(k==='bg'){const i=new Image();i.src=A.bg;A.bgi=i;ps.push(i.decode());continue}
  A[k].forEach(f=>{f.img=new Image();f.img.src=f.s;ps.push(f.img.decode())})}return Promise.all(ps)}
@@ -42,12 +46,17 @@ function update(f,o,inp,dt){
  f.x=Math.max(90,Math.min(W-90,f.x));
 }
 function strike(a,d,kind){
- if(d.anim==='queda')return;const dx=(d.x-a.x)*a.dir;if(dx<-30||dx>ACT[kind].reach)return;
+ if(d.anim==='queda')return;
+ const attack=ACT[kind];
+ const distance=(d.x-a.x)*a.dir;
+ if(distance<-30||distance>attack.reach)return;
  a.hit=true;if(jumping(d))return sparks.push({x:d.x,y:GY-60,t:0,txt:'ESQUIVOU',c:'#ffd84a'});
  const blocked=d.anim==='defesa'&&!d.rel&&idx(d)>=3;
  if(blocked){d.hp=Math.max(0,d.hp-1);d.x+=a.dir*16;sparks.push({x:d.x,y:GY-190,t:0,txt:'BLOQUEOU',c:'#6cc4ff'});return}
  if(kind==='especial'){const id=selected[a===P?0:1];if(id==='camiseta'||id==='vinho'){set(d,'dano');d.statusTime=STUN_DURATION;d.statusKind=id==='vinho'?2:1;return}}
- d.hp=Math.max(0,d.hp-ACT[kind].dmg);set(d,kind==='especial'||!d.hp?'queda':'dano');d.kb=260;d.kbd=a.dir;
+ d.hp=Math.max(0,d.hp-attack.dmg);
+ if(attack.energyGain)a.energy=Math.min(100,a.energy+attack.energyGain);
+ set(d,kind==='especial'||!d.hp?'queda':'dano');d.kb=260;d.kbd=a.dir;
  sparks.push({x:d.x,y:GY-190,t:0,txt:kind==='chute'?'POW!':'PAF!',c:'#ff6a3d'});
  if(d.hp<=0)d.ko=1.8;
 }

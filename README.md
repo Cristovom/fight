@@ -1,4 +1,4 @@
-# Pimentas Fight v18
+# Pimentas Fight v19
 
 Extraia o ZIP em uma pasta limpa. Na Vercel, use a pasta que contém `index.html` como raiz do projeto. O jogo é estático e não precisa de etapa de build.
 
@@ -24,6 +24,10 @@ Conecte o controle por USB ou Bluetooth e pressione qualquer botão na abertura.
 - **Personalização** — use **Personalizado 1** ou **Personalizado 2** e **Editar mapeamento** para trocar ações específicas e salvá-las separadamente.
 - **Combate (PlayStation)** — direcional ou analógico para mover, X para pular, □ para soco, ○ para chute, R3 ou ↓ para abaixar, L1 para defender, R1 para carregar e △ para especial.
 - **Duelo local** — use teclado, teclado com controle ou dois controles.
+
+## Carga do especial
+
+Acertar um soco dá 4 pontos de carga e acertar um chute dá 6. Golpes bloqueados, esquivados ou fora de alcance não carregam a barra. A carga fica limitada a 100, e o botão **Carregar** continua disponível.
 
 ## Tela e efeitos
 
@@ -72,4 +76,4 @@ O treino continua livre. Os outros modos usam até três rounds de 60 segundos. 
 
 O jogo informa quando a luta está sincronizando ou quando a conexão fica instável. Para sair durante a luta usando o controle, abra as configurações com Start e selecione **Sair da sala**. O anfitrião pode receber outro convidado se alguém sair antes de começar.
 
-As versões v14 a v18 usam o mesmo protocolo de duelo online. O jogo precisa estar hospedado em HTTPS. A sala usa o servidor público EMQX pelo endpoint `wss://broker.emqx.io:8084/mqtt`. Se a rede bloquear esse endereço, os modos locais seguem disponíveis.
+As versões v14 a v19 usam o mesmo protocolo de duelo online. Para usar a carga por acerto na partida online, o anfitrião deve abrir a v19. O jogo precisa estar hospedado em HTTPS. A sala usa o servidor público EMQX pelo endpoint `wss://broker.emqx.io:8084/mqtt`. Se a rede bloquear esse endereço, os modos locais seguem disponíveis.
