@@ -114,14 +114,9 @@ function choose(){
  });
 }
 el('mode').onchange=choose;
-for(const [index,stage] of arcadeRoute.entries()){
+for(const stage of arcadeRoute){
  const item=document.createElement('li');
- item.textContent=stages[stage.arena];
- if(index===arcadeRoute.length-1){
-  const final=document.createElement('span');
-  final.textContent='Final';
-  item.append(final);
- }
+ item.textContent=stage.difficulty;
  el('arcadeRoute').append(item);
  el('arcadeTrack').append(document.createElement('span'));
 }
@@ -186,6 +181,7 @@ function overlay(title,button,cb,{detail='',kind='',knockout=false}={}){
  el('msg').textContent=title;
  el('messageDetail').textContent=detail;
  el('messageDetail').hidden=!detail;
+ el('arcadePublishStatus').hidden=true;
  message.hidden=false;
  el('again').hidden=!button;
  el('again').disabled=false;
@@ -280,7 +276,7 @@ el('play').onclick=()=>{
  if(mode==='remote'){openOnline();return}
  guest=false;
  if(mode==='arcade'){
-  arcadeRun=createArcadeRun(selected,arena);
+  arcadeRun=createArcadeRun(selected,arena,window.arcadeOnline?.activeToken());
   startArcadeFight();
  }else start();
 };
@@ -425,6 +421,21 @@ function arcadeResult(winner){
   ];
   if(unlocked.length)detail.push('Desafios concluídos · '+unlocked.join(' · '));
   overlay('Campeão do Arcade','Voltar à seleção',menu,{detail:detail.join('\n'),kind:'arcade-clear'});
+  if(arcadeRun.profileToken&&window.arcadeOnline){
+   const run=arcadeRun;
+   const notice=el('arcadePublishStatus');
+   const setNotice=text=>{
+    if(arcadeRun!==run||phase!=='end')return;
+    notice.hidden=!text;
+    notice.textContent=text;
+   };
+   setNotice(run.completion.onlineMessage??'Sincronizando recorde online…');
+   run.completion.onlinePromise??=window.arcadeOnline.publishRun(run.profileToken,selected[0],run.stats.combatMs)
+    .then(message=>{
+     run.completion.onlineMessage=message;
+     setNotice(message);
+    });
+  }
   return;
  }
  overlay('Vitória','Próxima luta',()=>{

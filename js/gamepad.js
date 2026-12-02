@@ -320,6 +320,7 @@ function pressMenuButton(scope){
   return;
  }
  if(target===el('incoming')){el('roomKeysBtn').click();return}
+ if(target===el('arcadeName')){el('arcadeKeysBtn').click();return}
  if(target.type==='range'){adjustField(target,1);return}
  padSelect(target);target.click();
 }

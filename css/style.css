@@ -252,3 +252,17 @@ html:is(:fullscreen,.expanded-game) #lobby{max-width:1440px;margin-inline:auto}
 #arcadeChallenges li span.earned{color:#a5eecc}
 #arcadeChallenges li p{grid-column:1/-1;margin:0;color:#eee0f1}
 #message[data-kind="arcade-clear"] #messageDetail{white-space:pre-line;margin-inline:10px}
+
+#arcadeInfo .arcade-profile-status{margin:7px 0 0;font-size:12px;overflow-wrap:anywhere}
+.records-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:12px 0}
+.records-tabs button[aria-pressed=true]{background:#50316b;color:#ffdf77;border-color:#a781c1}
+#onlineRecords label{display:block;margin-bottom:4px;font-weight:bold}
+#arcadeName{width:100%;min-height:42px}
+#arcadeNameHint,#arcadeProfileStatus,#arcadeOnlineStatus{margin:6px 0 9px;color:#ead7f1;font-size:13px}
+.arcade-online-actions{display:flex;gap:6px;flex-wrap:wrap}
+#arcadeKeys:not([hidden]){display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin-top:8px}
+#arcadeKeys button{padding:5px 1px;min-height:32px}
+.arcade-online-heading{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-top:14px}
+#records .arcade-online-heading h3{margin:0}
+#rankingTable th,#rankingTable td{overflow-wrap:anywhere}
+#arcadePublishStatus{margin:0 10px;color:#adf5dc;font-size:clamp(11px,2vw,15px)}

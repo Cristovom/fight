@@ -3,7 +3,7 @@
 <body><main>
 <header><span class="mark">PF</span><strong>PIMENTAS FIGHT</strong><span class="region">GUARULHOS / SP</span><button id="settingsBtn" aria-haspopup="dialog">Configurações</button><button id="fullscreenBtn" type="button" aria-pressed="false" title="Atalho F">Tela cheia</button><button id="audioBtn" aria-pressed="false">Som desligado</button></header>
 <audio id="music" src="assets/audio/pimentas-arcade.mp3" preload="none" loop></audio>
-<button id="entry" aria-label="Pressione qualquer botão para iniciar" autofocus><img src="assets/ui/start.webp" alt="Pimentas Fight"><span class="entry-prompt">Pressione qualquer botão para iniciar</span></button><section id="lobby" hidden><h1>Selecione o lutador</h1><p id="padHints" hidden></p><div class="duel"><div id="roster"></div><div class="versus"><figure><figcaption id="n0"></figcaption><img id="h0"></figure><img class="vs" src="assets/ui/versus.webp" alt="versus"><figure><figcaption id="n1"></figcaption><img id="h1"></figure></div><div id="roster2"></div><aside id="arcadeInfo" hidden aria-labelledby="arcadeHeading"><h2 id="arcadeHeading">Campanha Arcade</h2><p>Vença cinco lutas contra a CPU.</p><ol id="arcadeRoute"></ol><button id="recordsBtn" type="button" aria-haspopup="dialog">Recordes e desafios</button></aside></div><h2 id="arenaTitle"></h2><div id="arenas"></div><div class="foot"><label>Modo de jogo<select id="mode"><option value="cpu">Solo · Contra a máquina</option><option value="arcade">Arcade · Campanha</option><option value="local">Duelo local</option><option value="train">Treino livre</option><option value="remote">Duelo · Pela internet</option></select></label><button id="play" class="hot" disabled>Carregando…</button></div></section><section id="match" hidden><div id="arcadeHud" hidden><span id="arcadeStep"></span><span id="arcadeArena"></span><div id="arcadeTrack" aria-hidden="true"></div></div><div class="hud">
+<button id="entry" aria-label="Pressione qualquer botão para iniciar" autofocus><img src="assets/ui/start.webp" alt="Pimentas Fight"><span class="entry-prompt">Pressione qualquer botão para iniciar</span></button><section id="lobby" hidden><h1>Selecione o lutador</h1><p id="padHints" hidden></p><div class="duel"><div id="roster"></div><div class="versus"><figure><figcaption id="n0"></figcaption><img id="h0"></figure><img class="vs" src="assets/ui/versus.webp" alt="versus"><figure><figcaption id="n1"></figcaption><img id="h1"></figure></div><div id="roster2"></div><aside id="arcadeInfo" hidden aria-labelledby="arcadeHeading"><h2 id="arcadeHeading">Campanha Arcade</h2><p>Cinco arenas são sorteadas ao iniciar a campanha.</p><ol id="arcadeRoute"></ol><button id="recordsBtn" type="button" aria-haspopup="dialog">Recordes e desafios</button><p id="arcadeLobbyName" class="arcade-profile-status"></p></aside></div><h2 id="arenaTitle"></h2><div id="arenas"></div><div class="foot"><label>Modo de jogo<select id="mode"><option value="cpu">Solo · Contra a máquina</option><option value="arcade">Arcade · Campanha</option><option value="local">Duelo local</option><option value="train">Treino livre</option><option value="remote">Duelo · Pela internet</option></select></label><button id="play" class="hot" disabled>Carregando…</button></div></section><section id="match" hidden><div id="arcadeHud" hidden><span id="arcadeStep"></span><span id="arcadeArena"></span><div id="arcadeTrack" aria-hidden="true"></div></div><div class="hud">
  <div class="fighter-hud">
   <img class="hud-face" id="leftFace" alt=""><b id="leftName"></b>
   <div class="hud-meter"><label for="hp1">Vida</label><progress id="hp1" aria-label="Vida do lutador à esquerda" max="100" value="100"></progress><span id="hp1Value" aria-hidden="true">100</span></div>
@@ -17,9 +17,14 @@
   <div class="hud-meter"><label for="hp2">Vida</label><progress id="hp2" aria-label="Vida do lutador à direita" max="100" value="100"></progress><span id="hp2Value" aria-hidden="true">100</span></div>
   <div class="hud-meter special"><label for="energy2">Especial</label><progress id="energy2" aria-label="Especial do lutador à direita" max="100" value="0"></progress><span id="energy2Value" aria-hidden="true">0%</span></div>
  </div>
-</div><div class="screen"><canvas id="c" width="1280" height="720" aria-label="Arena de luta"></canvas><div id="message" hidden><h2 id="msg"></h2><p id="messageDetail" hidden></p><button class="hot" id="again">Jogar de novo</button></div></div><div id="pads"></div><footer><span id="help"></span><button id="pause">Pausar</button><button id="exit">Seleção</button><span id="connectionNotice" role="status" hidden></span><span id="controlNotice" role="status" hidden></span></footer></section>
+</div><div class="screen"><canvas id="c" width="1280" height="720" aria-label="Arena de luta"></canvas><div id="message" hidden><h2 id="msg"></h2><p id="messageDetail" hidden></p><p id="arcadePublishStatus" role="status" hidden></p><button class="hot" id="again">Jogar de novo</button></div></div><div id="pads"></div><footer><span id="help"></span><button id="pause">Pausar</button><button id="exit">Seleção</button><span id="connectionNotice" role="status" hidden></span><span id="controlNotice" role="status" hidden></span></footer></section>
 <dialog id="records" aria-labelledby="recordsTitle">
  <header><h2 id="recordsTitle">Recordes do Arcade</h2><form method="dialog"><button type="submit" autofocus>Voltar</button></form></header>
+ <div class="records-tabs" aria-label="Modalidade dos recordes">
+  <button type="button" id="recordsLocalTab" aria-pressed="true" aria-controls="offlineRecords">Local</button>
+  <button type="button" id="recordsOnlineTab" aria-pressed="false" aria-controls="onlineRecords">Online</button>
+ </div>
+ <div id="offlineRecords">
  <p id="recordsSummary"></p>
  <table>
   <thead><tr><th scope="col">Lutador</th><th scope="col">Títulos</th><th scope="col">Melhor tempo</th></tr></thead>
@@ -27,6 +32,27 @@
  </table>
  <h3>Desafios</h3>
  <ul id="arcadeChallenges"></ul>
+ </div>
+ <section id="onlineRecords" hidden aria-label="Ranking online">
+  <form id="arcadeNameForm">
+   <label for="arcadeName">Nome no ranking</label>
+   <input id="arcadeName" type="text" maxlength="24" autocomplete="off" spellcheck="false" aria-describedby="arcadeNameHint">
+   <p id="arcadeNameHint">Seu nome e seu melhor tempo aparecem no ranking. A publicação é automática ao concluir uma campanha com um nome ativo.</p>
+   <div class="arcade-online-actions">
+    <button type="button" id="arcadeKeysBtn" aria-expanded="false" aria-controls="arcadeKeys">Digitar com controle</button>
+    <button type="submit" class="hot">Ativar publicação</button>
+   </div>
+   <div id="arcadeKeys" hidden></div>
+  </form>
+  <p id="arcadeProfileStatus" role="status"></p>
+  <button type="button" id="arcadeStopPublishing" hidden>Desativar publicação</button>
+  <div class="arcade-online-heading"><h3>Melhores tempos</h3><button type="button" id="arcadeRefreshRanking">Atualizar</button></div>
+  <p id="arcadeOnlineStatus" role="status"></p>
+  <table>
+   <thead><tr><th scope="col">Pos.</th><th scope="col">Jogador</th><th scope="col">Lutador</th><th scope="col">Tempo</th></tr></thead>
+   <tbody id="rankingTable"></tbody>
+  </table>
+ </section>
 </dialog>
 <dialog id="net" aria-labelledby="netTitle">
  <h2 id="netTitle">Duelo online</h2>
@@ -118,4 +144,4 @@
   <p id="profileNotice" role="status" hidden></p>
  </div>
 </dialog>
-</main><script src="js/sprites.js"></script><script src="js/catalog.js"></script><script src="js/arcade.js"></script><script src="js/arcade-records.js"></script><script src="js/combat.js"></script><script src="js/effects.js"></script><script src="js/preferences.js"></script><script src="js/game.js"></script><script src="js/display.js"></script><script src="js/pad-layouts.js"></script><script src="js/gamepad.js"></script><script src="js/pad-calibration.js"></script><script src="js/relay.js"></script><script src="js/online.js"></script></body></html>
+</main><script src="js/sprites.js"></script><script src="js/catalog.js"></script><script src="js/arcade.js"></script><script src="js/arcade-records.js"></script><script src="shared/arcade-ranking.js"></script><script src="js/arcade-online.js"></script><script src="js/combat.js"></script><script src="js/effects.js"></script><script src="js/preferences.js"></script><script src="js/game.js"></script><script src="js/display.js"></script><script src="js/pad-layouts.js"></script><script src="js/gamepad.js"></script><script src="js/pad-calibration.js"></script><script src="js/relay.js"></script><script src="js/online.js"></script></body></html>

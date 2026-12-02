@@ -1,4 +1,4 @@
-# Pimentas Fight v16
+# Pimentas Fight v17
 
 Extraia o ZIP em uma pasta limpa. Na Vercel, use a pasta que contém `index.html` como raiz do projeto. O jogo é estático e não precisa de etapa de build.
 
@@ -33,11 +33,25 @@ O botão **Tela cheia** e o atalho **F** ocupam a tela quando o navegador permit
 
 ## Modo Arcade
 
-Escolha **Arcade · Campanha**, selecione seu lutador e inicie a sequência de cinco lutas contra a CPU. A rota passa pelo Terminal Pimentas, CRT, Sagres, Feira do Rolo e Freeball. A CPU reage mais rápido nas últimas lutas. O chefão é Júnior. Se você jogar com ele, o chefão será Bruno.
+Escolha **Arcade · Campanha**, selecione seu lutador e inicie a sequência de cinco lutas contra a CPU. Cada campanha sorteia cinco das seis arenas, sem repetição, inclusive para a final. Repetir uma luta mantém a arena daquela etapa. A CPU reage mais rápido nas últimas lutas. O chefão provisório é Júnior. Se você jogar com ele, o chefão será Bruno. A escolha do chefão fica em `arcadeBoss()` em `js/arcade.js` para receber personagens exclusivos do Arcade quando suas artes estiverem prontas.
 
 Vença a luta para avançar. Empates e derrotas permitem repetir a mesma etapa. A campanha é da sessão atual e termina ao sair para a seleção. Depois de vencer o chefão, a tela de conclusão mostra o tempo em combate, o recorde e os desafios conquistados nessa campanha.
 
 Abra **Recordes e desafios** na seleção do Arcade para consultar títulos e melhores tempos por lutador. O cronômetro soma os rounds jogados, incluindo aqueles de lutas repetidas. Os títulos, recordes e desafios são salvos no navegador. Cada lutador campeão ganha uma estrela na seleção do Arcade.
+
+## Ranking compartilhado
+
+Em **Arcade → Recordes e desafios → Online**, digite um nome de 2 a 24 caracteres e selecione **Ativar publicação** antes de iniciar a campanha. Conclua as cinco lutas para salvar seu tempo. A tabela compara os 20 melhores tempos e mantém o melhor de cada perfil. O perfil é retomado pelo nome no mesmo navegador. Pessoas com o mesmo nome em navegadores diferentes têm perfis separados.
+
+O ranking serve para partidas casuais e recebe os tempos medidos pelo navegador. Quem joga sem publicar continua com seus títulos, desafios e recordes locais por lutador. Se o servidor estiver indisponível, o melhor tempo pendente é tentado novamente ao abrir ou atualizar o ranking, quando a conexão volta ou ao reabrir o jogo. Desativar a publicação descarta o tempo pendente desse perfil. Os recordes já publicados continuam na tabela.
+
+### Ativar no seu projeto da Vercel
+
+1. Faça o deploy da pasta que contém `index.html` e `api/`, com preset **Other** e configurações de build e diretório de saída padrão. A função fica em `/api/arcade-ranking`.
+2. Conecte um banco **Upstash Redis** ao projeto pelo Marketplace da Vercel ou crie o banco no Upstash e adicione as variáveis `UPSTASH_REDIS_REST_URL` e `UPSTASH_REDIS_REST_TOKEN` nas configurações do projeto. Use o token com permissão de escrita. Esses valores ficam na Vercel.
+3. Faça um novo deploy depois de configurar as variáveis. Abra **Recordes e desafios → Online** para conferir se a tabela está disponível.
+
+O jogo e os recordes locais funcionam sem configurar o banco. As salas do duelo online são independentes do ranking.
 
 ## Partidas e salas
 
@@ -52,4 +66,4 @@ O treino continua livre. Os outros modos usam até três rounds de 60 segundos. 
 
 O jogo informa quando a luta está sincronizando ou quando a conexão fica instável. Para sair durante a luta usando o controle, abra as configurações com Start e selecione **Sair da sala**. O anfitrião pode receber outro convidado se alguém sair antes de começar.
 
-As versões v14, v15 e v16 usam o mesmo protocolo de duelo online. O jogo precisa estar hospedado em HTTPS. A sala usa o servidor público EMQX pelo endpoint `wss://broker.emqx.io:8084/mqtt`. Se a rede bloquear esse endereço, os modos locais seguem disponíveis.
+As versões v14 a v17 usam o mesmo protocolo de duelo online. O jogo precisa estar hospedado em HTTPS. A sala usa o servidor público EMQX pelo endpoint `wss://broker.emqx.io:8084/mqtt`. Se a rede bloquear esse endereço, os modos locais seguem disponíveis.
