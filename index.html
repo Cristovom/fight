@@ -1,9 +1,44 @@
 <!doctype html>
 <html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#11121a"><title>Pimentas Fight • Arcade</title><link rel="stylesheet" href="css/style.css">
 <body><main>
-<header><span class="mark">PF</span><strong>PIMENTAS FIGHT</strong><span class="region">GUARULHOS / SP</span><button id="settingsBtn" aria-haspopup="dialog">Configurações</button><button id="fullscreenBtn" type="button" aria-pressed="false" title="Atalho F">Tela cheia</button><button id="audioBtn" aria-pressed="false">Som desligado</button></header>
+<header class="masthead"><span class="mark">PF</span><strong>PIMENTAS FIGHT</strong><span class="region">GUARULHOS / SP</span></header>
 <audio id="music" src="assets/audio/pimentas-arcade.mp3" preload="none" loop></audio>
-<button id="entry" aria-label="Pressione qualquer botão para iniciar" autofocus><img src="assets/ui/start.webp" alt="Pimentas Fight"><span class="entry-prompt">Pressione qualquer botão para iniciar</span></button><section id="lobby" hidden><h1>Selecione o lutador</h1><p id="padHints" hidden></p><div class="duel"><div id="roster"></div><div class="versus"><figure><figcaption id="n0"></figcaption><img id="h0"></figure><img class="vs" src="assets/ui/versus.webp" alt="versus"><figure><figcaption id="n1"></figcaption><img id="h1"></figure></div><div id="roster2"></div><aside id="arcadeInfo" hidden aria-labelledby="arcadeHeading"><h2 id="arcadeHeading">Campanha Arcade</h2><p>Cinco arenas são sorteadas ao iniciar a campanha.</p><ol id="arcadeRoute"></ol><button id="recordsBtn" type="button" aria-haspopup="dialog">Recordes e desafios</button><p id="arcadeLobbyName" class="arcade-profile-status"></p></aside></div><h2 id="arenaTitle"></h2><div id="arenas"></div><div class="foot"><label>Modo de jogo<select id="mode"><option value="cpu">Solo · Contra a máquina</option><option value="arcade">Arcade · Campanha</option><option value="local">Duelo local</option><option value="train">Treino livre</option><option value="remote">Duelo · Pela internet</option></select></label><button id="lastReplayBtn" type="button" disabled>Rever última luta</button><button id="play" class="hot" disabled>Carregando…</button></div></section><section id="match" hidden><div id="arcadeHud" hidden><span id="arcadeStep"></span><span id="arcadeArena"></span><div id="arcadeTrack" aria-hidden="true"></div></div><div class="hud">
+<button id="entry" aria-label="Pressione qualquer botão para iniciar" autofocus><img src="assets/ui/start.webp" alt="Pimentas Fight"><span class="entry-prompt">Pressione qualquer botão para iniciar</span></button>
+<section id="lobby" hidden>
+ <div id="lobbyMenu" role="group" aria-label="Menu de jogo">
+  <label>Modo de jogo
+   <select id="mode">
+    <option value="cpu">Solo · Contra a máquina</option>
+    <option value="arcade">Arcade · Campanha</option>
+    <option value="local">Duelo local</option>
+    <option value="train">Treino livre</option>
+    <option value="remote">Duelo · Pela internet</option>
+   </select>
+  </label>
+  <div class="lobby-tools">
+   <button id="lastReplayBtn" type="button" aria-haspopup="dialog" aria-label="Rever última luta" disabled>Replay</button>
+   <button id="recordsBtn" type="button" aria-haspopup="dialog" aria-label="Recordes e desafios" hidden>Recordes</button>
+   <button id="settingsBtn" type="button" aria-haspopup="dialog">Configurações</button>
+  </div>
+  <button id="play" type="button" class="hot" disabled>Carregando…</button>
+ </div>
+ <p id="padHints" hidden></p>
+ <h1>Selecione o lutador</h1>
+ <div class="duel">
+  <div id="roster"></div>
+  <div class="versus"><figure><figcaption id="n0"></figcaption><img id="h0" alt=""></figure><img class="vs" src="assets/ui/versus.webp" alt="versus"><figure><figcaption id="n1"></figcaption><img id="h1" alt=""></figure></div>
+  <div id="roster2"></div>
+  <aside id="arcadeInfo" hidden aria-labelledby="arcadeHeading">
+   <h2 id="arcadeHeading">Campanha Arcade</h2>
+   <p>Cinco arenas são sorteadas ao iniciar a campanha.</p>
+   <ol id="arcadeRoute"></ol>
+   <p id="arcadeLobbyName" class="arcade-profile-status"></p>
+  </aside>
+ </div>
+ <h2 id="arenaTitle"></h2>
+ <div id="arenas"></div>
+</section>
+<section id="match" hidden><div id="arcadeHud" hidden><span id="arcadeStep"></span><span id="arcadeArena"></span><div id="arcadeTrack" aria-hidden="true"></div></div><div class="hud">
  <div class="fighter-hud">
   <img class="hud-face" id="leftFace" alt=""><b id="leftName"></b>
   <div class="hud-meter"><label for="hp1">Vida</label><progress id="hp1" aria-label="Vida do lutador à esquerda" max="100" value="100"></progress><span id="hp1Value" aria-hidden="true">100</span></div>
@@ -17,20 +52,25 @@
   <div class="hud-meter"><label for="hp2">Vida</label><progress id="hp2" aria-label="Vida do lutador à direita" max="100" value="100"></progress><span id="hp2Value" aria-hidden="true">100</span></div>
   <div class="hud-meter special"><label for="energy2">Especial</label><progress id="energy2" aria-label="Especial do lutador à direita" max="100" value="0"></progress><span id="energy2Value" aria-hidden="true">0%</span></div>
  </div>
-</div><div class="screen"><canvas id="c" width="1280" height="720" aria-label="Arena de luta"></canvas><div id="message" hidden><h2 id="msg"></h2><p id="messageDetail" hidden></p><p id="arcadePublishStatus" role="status" hidden></p><button class="hot" id="again">Jogar de novo</button><button type="button" id="watchReplay" hidden>Rever luta</button></div></div><div id="pads"></div><footer><span id="help"></span><button id="pause">Pausar</button><button id="exit">Seleção</button><span id="connectionNotice" role="status" hidden></span><span id="controlNotice" role="status" hidden></span></footer></section>
+</div><div class="screen"><canvas id="c" width="1280" height="720" aria-label="Arena de luta"></canvas><div id="message" hidden><h2 id="msg"></h2><p id="messageDetail" hidden></p><p id="arcadePublishStatus" role="status" hidden></p><button class="hot" id="again">Jogar de novo</button><button type="button" id="watchReplay" hidden>Rever luta</button></div></div><div id="pads"></div><footer><span id="help"></span><button id="pause">Pausar</button><button id="matchSettings" type="button" aria-haspopup="dialog">Configurações</button><button id="exit">Seleção</button><span id="connectionNotice" role="status" hidden></span><span id="controlNotice" role="status" hidden></span></footer></section>
 <dialog id="replayDialog" aria-labelledby="replayTitle">
- <header><h2 id="replayTitle">Replay</h2><form method="dialog"><button type="submit">Fechar</button></form></header>
- <p id="replayMeta"></p>
+ <header class="replay-head">
+  <div><h2 id="replayTitle">Replay</h2><p id="replayMeta"></p></div>
+  <form method="dialog"><button type="submit">Fechar</button></form>
+ </header>
  <div class="replay-hud">
   <div><b id="replayP1"></b><span id="replayHp1"></span></div>
   <div class="replay-round"><span id="replayRound"></span><b id="replayScore"></b></div>
   <div><b id="replayP2"></b><span id="replayHp2"></span></div>
  </div>
- <canvas id="replayCanvas" width="1280" height="720" aria-label="Arena do replay"></canvas>
+ <div class="replay-stage"><canvas id="replayCanvas" width="1280" height="720" aria-label="Arena do replay"></canvas></div>
  <div class="replay-controls">
-  <button id="replayPlay" type="button">Reproduzir</button>
-  <label>Posição do replay<input id="replayTimeline" type="range" min="0" max="0" step="any" value="0"></label>
-  <span id="replayPosition" aria-hidden="true"></span>
+  <div class="replay-scrubber">
+   <label for="replayTimeline">Posição do replay</label>
+   <span id="replayPosition" aria-hidden="true"></span>
+   <input id="replayTimeline" type="range" min="0" max="0" step="any" value="0">
+  </div>
+  <button id="replayPlay" type="button" class="hot">Reproduzir</button>
   <label>Velocidade<select id="replayRate"><option value=".5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label>
  </div>
 </dialog>

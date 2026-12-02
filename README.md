@@ -1,4 +1,4 @@
-# Pimentas Fight v19
+# Pimentas Fight v20
 
 Extraia o ZIP em uma pasta limpa. Na Vercel, use a pasta que contém `index.html` como raiz do projeto. O jogo é estático e não precisa de etapa de build.
 
@@ -31,9 +31,11 @@ Acertar um soco dá 4 pontos de carga e acertar um chute dá 6. Golpes bloqueado
 
 ## Tela e efeitos
 
+O menu da seleção reúne **Modo de jogo**, **Replay**, **Configurações** e **Jogar** em uma faixa. **Recordes** aparece na mesma faixa ao selecionar Arcade. Durante a luta, **Configurações** fica junto dos comandos da partida.
+
 Abra **Configurações → Tela** para ajustar os efeitos. A opção **Usar preferência do sistema** acompanha o ajuste de movimento reduzido do dispositivo. **Reduzidos** diminui os brilhos e as animações decorativas dos impactos e especiais e mantém os avisos de combate em texto. A preferência fica salva no navegador.
 
-O botão **Tela cheia** e o atalho **F** ocupam a tela quando o navegador permite. Se a confirmação vier do gamepad sem a permissão de tela cheia, o jogo usa o modo ampliado dentro da janela. Pressione **F** ou use o mesmo botão para voltar.
+Em **Configurações → Tela**, o botão **Tela cheia** ocupa a tela quando o navegador permite. O atalho **F** faz o mesmo. Se a confirmação vier do gamepad sem a permissão de tela cheia, o jogo usa o modo ampliado dentro da janela. Pressione **F** ou use o mesmo botão para voltar. O volume e a opção de silenciar ficam em **Configurações → Áudio**.
 
 ## Modo Arcade
 
@@ -41,11 +43,11 @@ Escolha **Arcade · Campanha**, selecione seu lutador e inicie a sequência de c
 
 Vença a luta para avançar. Empates e derrotas permitem repetir a mesma etapa. A campanha é da sessão atual e termina ao sair para a seleção. Depois de vencer o chefão, a tela de conclusão mostra o tempo em combate, o recorde e os desafios conquistados nessa campanha.
 
-Abra **Recordes e desafios** na seleção do Arcade para consultar títulos e melhores tempos por lutador. O cronômetro soma os rounds jogados, incluindo aqueles de lutas repetidas. Os títulos, recordes e desafios são salvos no navegador. Cada lutador campeão ganha uma estrela na seleção do Arcade.
+Abra **Recordes** na seleção do Arcade para consultar títulos e melhores tempos por lutador. O cronômetro soma os rounds jogados, incluindo aqueles de lutas repetidas. Os títulos, recordes e desafios são salvos no navegador. Cada lutador campeão ganha uma estrela na seleção do Arcade.
 
 ## Ranking compartilhado
 
-Em **Arcade → Recordes e desafios → Online**, digite um nome de 2 a 24 caracteres e selecione **Ativar publicação** antes de iniciar a campanha. Conclua as cinco lutas para salvar seu tempo. A tabela compara os 20 melhores tempos e mantém o melhor de cada perfil. O perfil é retomado pelo nome no mesmo navegador. Pessoas com o mesmo nome em navegadores diferentes têm perfis separados.
+Em **Arcade → Recordes → Online**, digite um nome de 2 a 24 caracteres e selecione **Ativar publicação** antes de iniciar a campanha. Conclua as cinco lutas para salvar seu tempo. A tabela compara os 20 melhores tempos e mantém o melhor de cada perfil. O perfil é retomado pelo nome no mesmo navegador. Pessoas com o mesmo nome em navegadores diferentes têm perfis separados.
 
 O ranking serve para partidas casuais e recebe os tempos medidos pelo navegador. Quem joga sem publicar continua com seus títulos, desafios e recordes locais por lutador. Se o servidor estiver indisponível, o melhor tempo pendente é tentado novamente ao abrir ou atualizar o ranking, quando a conexão volta ou ao reabrir o jogo. Desativar a publicação descarta o tempo pendente desse perfil. Os recordes já publicados continuam na tabela.
 
@@ -53,15 +55,15 @@ O ranking serve para partidas casuais e recebe os tempos medidos pelo navegador.
 
 1. Faça o deploy da pasta que contém `index.html` e `api/`, com preset **Other** e configurações de build e diretório de saída padrão. A função fica em `/api/arcade-ranking`.
 2. Conecte um banco **Upstash Redis** ao projeto pelo Marketplace da Vercel ou crie o banco no Upstash e adicione as variáveis `UPSTASH_REDIS_REST_URL` e `UPSTASH_REDIS_REST_TOKEN` nas configurações do projeto. Use o token com permissão de escrita. Esses valores ficam na Vercel.
-3. Faça um novo deploy depois de configurar as variáveis. Abra **Recordes e desafios → Online** para conferir se a tabela está disponível.
+3. Faça um novo deploy depois de configurar as variáveis. Abra **Recordes → Online** para conferir se a tabela está disponível.
 
 O jogo e os recordes locais funcionam sem configurar o banco. As salas do duelo online são independentes do ranking.
 
 ## Replay
 
-A última luta concluída no Solo, Duelo local ou Arcade fica salva neste navegador. Use **Rever luta** na tela do resultado ou **Rever última luta** na seleção. A próxima luta concluída nesses modos substitui a gravação anterior.
+A última luta concluída no Solo, Duelo local ou Arcade fica salva neste navegador. Use **Rever luta** na tela do resultado ou **Replay** no menu da seleção. A próxima luta concluída nesses modos substitui a gravação anterior.
 
-O replay reúne os rounds da luta e pula as pausas e as contagens de início. Use **Reproduzir**, a barra de posição e o seletor de velocidade para rever os golpes. A reprodução acompanha a preferência de efeitos visuais. Com o controle, esquerda e direita na barra pulam em passos de dois segundos e ○ fecha o painel.
+O replay abre em uma janela que usa quase toda a tela e mantém a arena no formato original. A gravação reúne os rounds da luta e pula as pausas e as contagens de início. Use **Reproduzir**, a barra de posição e o seletor de velocidade para rever os golpes. A reprodução acompanha a preferência de efeitos visuais. Com o controle, esquerda e direita na barra pulam em passos de dois segundos e ○ fecha o painel.
 
 ## Partidas e salas
 
@@ -76,4 +78,4 @@ O treino continua livre. Os outros modos usam até três rounds de 60 segundos. 
 
 O jogo informa quando a luta está sincronizando ou quando a conexão fica instável. Para sair durante a luta usando o controle, abra as configurações com Start e selecione **Sair da sala**. O anfitrião pode receber outro convidado se alguém sair antes de começar.
 
-As versões v14 a v19 usam o mesmo protocolo de duelo online. Para usar a carga por acerto na partida online, o anfitrião deve abrir a v19. O jogo precisa estar hospedado em HTTPS. A sala usa o servidor público EMQX pelo endpoint `wss://broker.emqx.io:8084/mqtt`. Se a rede bloquear esse endereço, os modos locais seguem disponíveis.
+As versões v14 a v20 usam o mesmo protocolo de duelo online. Para usar a carga por acerto na partida online, o anfitrião deve abrir a v19 ou posterior. O jogo precisa estar hospedado em HTTPS. A sala usa o servidor público EMQX pelo endpoint `wss://broker.emqx.io:8084/mqtt`. Se a rede bloquear esse endereço, os modos locais seguem disponíveis.

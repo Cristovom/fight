@@ -35,8 +35,6 @@ function applyAudio(){
   audio??=new AudioContext();
   if(audio.state==='suspended')audio.resume().catch(()=>{});
  }
- el('audioBtn').textContent=settings.muted?'Som desligado':'Som ligado';
- el('audioBtn').setAttribute('aria-pressed',String(!settings.muted));
  el('mute').checked=settings.muted;
 }
 function refreshSliders(){
@@ -53,7 +51,6 @@ for(const [id,name] of [['Master','master'],['Music','music'],['Effects','effect
 }
 function setMute(muted){settings.muted=muted;savePreferences();applyAudio()}
 el('mute').onchange=e=>setMute(e.target.checked);
-el('audioBtn').onclick=()=>setMute(!settings.muted);
 addEventListener('keydown',event=>{
  if(el('entry').hidden||el('settings').open||event.defaultPrevented||event.repeat||event.ctrlKey||event.altKey||event.metaKey)return;
  if(document.activeElement!==el('entry')&&document.activeElement!==document.body)return;
@@ -64,8 +61,7 @@ addEventListener('keydown',event=>{
 el('entry').onclick=()=>{
  el('entry').hidden=true;
  el('lobby').hidden=false;
- if(el('play').disabled)el('lobby').dataset.openedWhileLoading='true';
- (el('play').disabled?el('mode'):el('play')).focus({preventScroll:true});
+ el('mode').focus();
  applyAudio();
 };
 function openSettings(){
@@ -81,14 +77,13 @@ function openSettings(){
  panel.showModal();
 }
 el('settingsBtn').onclick=openSettings;
+el('matchSettings').onclick=openSettings;
 el('settings').addEventListener('close',()=>{
  if(resumeAfterSettings&&phase==='paused')pauseGame();
  resumeAfterSettings=false;
 });
 refreshSliders();
 el('mute').checked=settings.muted;
-el('audioBtn').textContent=settings.muted?'Som desligado':'Som ligado';
-el('audioBtn').setAttribute('aria-pressed',String(!settings.muted));
 function choose(){
  const arcade=el('mode').value==='arcade';
  const preview=arcade?[selected[0],arcadeBoss(selected[0])]:selected;
@@ -99,6 +94,7 @@ function choose(){
  el('lobby').classList.toggle('arcade-selection',arcade);
  el('roster2').hidden=arcade;
  el('arcadeInfo').hidden=!arcade;
+ el('recordsBtn').hidden=!arcade;
  el('arenaTitle').hidden=el('arenas').hidden=arcade;
  el('arenaTitle').textContent='Arena · '+stages[arena];
  if(!el('play').disabled)el('play').textContent=arcade?'Iniciar Arcade':el('mode').value==='remote'&&el('lobby').dataset.invite?'Abrir convite':'Jogar';
@@ -260,7 +256,7 @@ function menu(){
  }
  disconnect(true);restoreOnlineSelection();guest=false;phase='menu';
  el('match').hidden=true;el('lobby').hidden=false;
- clearInputs();choose();el('play').focus({preventScroll:true});
+ clearInputs();choose();el('play').focus();
 }
 function pauseGame(){
  if(mode==='remote')return;
@@ -545,10 +541,6 @@ async function init(){
   const img=new Image();img.src=src;await img.decode();group[id]=img;
  })]);
  el('play').disabled=false;choose();syncReplayButton();
- if(document.activeElement===el('mode')&&el('lobby').dataset.openedWhileLoading){
-  el('play').focus({preventScroll:true});
- }
- delete el('lobby').dataset.openedWhileLoading;
  openRoomInvite();
 }
 addEventListener('DOMContentLoaded',()=>{

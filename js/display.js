@@ -1,6 +1,6 @@
 const motionQuery=matchMedia('(prefers-reduced-motion: reduce)');
 let reducedVisuals=false, changingFullscreen=false;
-const fullscreenButtons=[el('fullscreenBtn'),el('fullscreenSetting')];
+const fullscreenButton=el('fullscreenSetting');
 const displayRoot=document.documentElement;
 const displayHint=el('fullscreenHint');
 
@@ -21,10 +21,8 @@ applyVisualEffects();
 function syncFullscreen(){
  const native=Boolean(document.fullscreenElement);
  const expanded=displayRoot.classList.contains('expanded-game');
- for(const button of fullscreenButtons){
-  button.textContent=native?'Sair da tela cheia':expanded?'Sair do modo ampliado':'Tela cheia';
-  button.setAttribute('aria-pressed',String(native||expanded));
- }
+ fullscreenButton.textContent=native?'Sair da tela cheia':expanded?'Sair do modo ampliado':'Tela cheia';
+ fullscreenButton.setAttribute('aria-pressed',String(native||expanded));
  displayHint.textContent=expanded?'Modo ampliado na janela.':'Atalho no teclado: F.';
 }
 async function toggleFullscreen(){
@@ -46,7 +44,7 @@ async function toggleFullscreen(){
   syncFullscreen();
  }
 }
-for(const button of fullscreenButtons)button.onclick=toggleFullscreen;
+fullscreenButton.onclick=toggleFullscreen;
 document.addEventListener('fullscreenchange',syncFullscreen);
 addEventListener('keydown',event=>{
  if(event.code!=='KeyF'||event.defaultPrevented||event.repeat||event.ctrlKey||event.altKey||event.metaKey)return;

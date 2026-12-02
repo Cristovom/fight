@@ -253,7 +253,8 @@ function padSelect(node){
  padFocus?.classList.remove('pad-focus');
  padFocus=node;node.classList.add('pad-focus');
  node.focus({preventScroll:true});
- if(node.getBoundingClientRect().bottom>innerHeight-18||node.getBoundingClientRect().top<12||node.closest('dialog')){
+ const {top,bottom}=node.getBoundingClientRect();
+ if(!node.closest('#lobbyMenu')||top<0||bottom>innerHeight){
   node.scrollIntoView({block:'nearest',inline:'nearest'});
  }
 }
