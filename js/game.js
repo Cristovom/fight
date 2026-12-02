@@ -12,8 +12,7 @@ const docKeys=[
 ];
 const match={score:[0,0],round:1,stage:'countdown',remaining:0,verdict:null};
 const music=el('music');
-const trainingDialog=el('trainingOptions');
-let resumeAfterSettings=false, resumeAfterTraining=false, arcadeRun=null, canWatchMatchReplay=false;
+let resumeAfterSettings=false, arcadeRun=null, canWatchMatchReplay=false;
 
 function tone(hz,dur=.08){
  const amplitude=.09*settings.master*settings.effects/10000;
@@ -190,6 +189,7 @@ function overlay(title,button,cb,{detail='',kind='',knockout=false}={}){
 function resetRound(){
  Object.assign(P,mk(440,1,false));
  Object.assign(D,mk(840,-1,true));
+ positionTrainingFighters();
  sparks=[];ai={};cpuTime=0;seconds=roundLimit;
  clearInputs();
  match.stage=mode==='train'?'live':'countdown';
@@ -208,7 +208,7 @@ function start(){
  el('match').hidden=false;
  el('pause').hidden=mode==='remote';
  el('pause').textContent='Pausar';
- el('trainingOpen').hidden=mode!=='train';
+ beginTraining();
  el('controlNotice').hidden=true;
  el('connectionNotice').hidden=mode!=='remote';
  if(mode==='remote')el('connectionNotice').textContent='Online · Conectado';
@@ -223,7 +223,7 @@ function start(){
  el('rightName').textContent=opponent+' · '+fighters[selected[1]];
  el('help').textContent=mode==='local'
   ?'P1: A/D mover · W pular · X abaixar · S defender · J/K golpes · I carga · U especial | P2: setas, Shift direito abaixar · N/M golpes · ponto carga · vírgula especial'
-  :'A/D ou setas · W pular · X abaixar · S defender · J/K golpes · I carga · U especial'+(mode==='train'?' · B alterna a guarda':'');
+  :'A/D ou setas · W pular · X abaixar · S defender · J/K golpes · I carga · U especial'+(mode==='train'&&!trainingExercise?' · B alterna a guarda':'');
  renderArcadeHud();
  resetRound();
  render(0);
@@ -251,6 +251,7 @@ function renderArcadeHud(){
 function menu(){
  recording=null;
  canWatchMatchReplay=false;
+ trainingExercise='';
  if(arcadeRun){
   selected=arcadeRun.home.lineup;
   arena=arcadeRun.home.arena;
@@ -274,36 +275,6 @@ function pauseGame(){
 }
 el('pause').onclick=pauseGame;
 el('exit').onclick=menu;
-function toggleTrainingGuard(){
- guardDummy=!guardDummy;
- el('trainingGuard').setAttribute('aria-pressed',String(guardDummy));
- el('trainingGuardState').textContent=guardDummy?'Ligada':'Desligada';
-}
-el('trainingOpen').onclick=()=>{
- if(mode!=='train'||trainingDialog.open)return;
- resumeAfterTraining=phase==='fight';
- if(resumeAfterTraining)pauseGame();
- el('trainingStatus').textContent='';
- el('trainingOpen').focus({preventScroll:true});
- trainingDialog.showModal();
- el('trainingGuard').focus({preventScroll:true});
-};
-trainingDialog.addEventListener('close',()=>{
- if(resumeAfterTraining&&phase==='paused')pauseGame();
- resumeAfterTraining=false;
-});
-el('trainingGuard').onclick=toggleTrainingGuard;
-el('trainingCharge').onclick=()=>{
- P.energy=100;
- P.cool=0;
- updateHudMeter('energy1',P.energy,true);
- el('trainingStatus').textContent='Especial pronto.';
-};
-el('trainingReset').onclick=()=>{
- resumeAfterTraining=false;
- trainingDialog.close();
- start();
-};
 el('play').onclick=()=>{
  mode=el('mode').value;
  if(mode==='remote'){openOnline();return}
@@ -316,9 +287,6 @@ el('play').onclick=()=>{
 addEventListener('blur',()=>{
  clearInputs(mode==='remote'&&!guest?0:undefined);
  if(phase==='fight'&&mode!=='remote'&&!el('settings').open)pauseGame();
-});
-addEventListener('keydown',e=>{
- if(e.code==='KeyB'&&!e.repeat&&mode==='train'&&phase==='fight'&&!el('settings').open&&!trainingDialog.open)toggleTrainingGuard();
 });
 function computer(dt){
  cpuTime-=dt;
@@ -522,8 +490,9 @@ function advanceSequence(dt){
 }
 function tickCombat(dt,elapsed){
  const previous=P.hp+D.hp;
- update(P,D,{...input[0],...taps[0]},dt);
- update(D,P,mode==='cpu'||mode==='arcade'?computer(dt):mode==='train'?{block:guardDummy}:{...input[1],...taps[1]},dt);
+ const recordStrike=trainingExercise?recordTrainingStrike:undefined;
+ update(P,D,{...input[0],...taps[0]},dt,recordStrike);
+ update(D,P,mode==='cpu'||mode==='arcade'?computer(dt):mode==='train'?trainingOpponent(dt):{...input[1],...taps[1]},dt,recordStrike);
  if(P.hp+D.hp<previous)tone(140);
  const distance=Math.abs(P.x-D.x);
  if(distance<78&&!jumping(P)&&!jumping(D)){
@@ -533,7 +502,8 @@ function tickCombat(dt,elapsed){
   D.x=Math.max(75,Math.min(W-75,D.x-correction*sign));
  }
  if(mode==='train'){
-  if(D.hp<=0)Object.assign(D,mk(840,-1,true));
+  if(trainingExercise&&P.hp<=0)resetRound();
+  else if(D.hp<=0)Object.assign(D,mk(trainingExercise?W/2+55:840,-1,true));
   return;
  }
  seconds=Math.max(0,seconds-elapsed);

@@ -1,4 +1,4 @@
-# Pimentas Fight v21
+# Pimentas Fight v22
 
 Extraia o ZIP em uma pasta limpa. Na Vercel, use a pasta que contém `index.html` como raiz do projeto. O jogo é estático e não precisa de etapa de build.
 
@@ -34,6 +34,8 @@ Acertar um soco dá 4 pontos de carga e acertar um chute dá 6. Golpes bloqueado
 Acerte um **soco** de perto e aperte **chute** durante a animação do soco. O jogo encaixa o chute no fim do movimento se o primeiro golpe acertar. Se o chute atingir o rival antes que ele se recupere do soco, aparece **2 GOLPES**. Os golpes usam o dano e a carga de especial normais.
 
 Em **Treino livre**, abra **Opções de treino** abaixo da arena para ligar ou desligar a guarda do adversário, encher o próprio especial ou reiniciar as posições, a vida e as barras. A tecla **B** continua alternando a guarda durante o treino. No controle, pause com **Start**, navegue até **Opções de treino** e confirme com **X**. Use **○** para voltar.
+
+Em **Opções de treino → Exercício guiado**, escolha **Defesa** para bloquear três socos, **Combo** para encaixar soco seguido de chute ou **Especial** para carregar a barra e acertar o golpe. O objetivo e o progresso aparecem acima da arena. O jogo marca como concluído cada exercício que você completar neste navegador. Você pode repeti-lo ou selecionar **Treino livre** para voltar à prática sem objetivo.
 
 ## Tela e efeitos
 
@@ -84,4 +86,4 @@ O treino continua livre. Os outros modos usam até três rounds de 60 segundos. 
 
 O jogo informa quando a luta está sincronizando ou quando a conexão fica instável. Para sair durante a luta usando o controle, abra as configurações com Start e selecione **Sair da sala**. O anfitrião pode receber outro convidado se alguém sair antes de começar.
 
-As versões v14 a v21 usam o mesmo protocolo de duelo online. A carga por acerto exige que o anfitrião use a v19 ou posterior. O combo exige que o anfitrião use a v21 ou posterior. O jogo precisa estar hospedado em HTTPS. A sala usa o servidor público EMQX pelo endpoint `wss://broker.emqx.io:8084/mqtt`. Se a rede bloquear esse endereço, os modos locais seguem disponíveis.
+As versões v14 a v22 usam o mesmo protocolo de duelo online. A carga por acerto exige que o anfitrião use a v19 ou posterior. O combo exige que o anfitrião use a v21 ou posterior. O jogo precisa estar hospedado em HTTPS. A sala usa o servidor público EMQX pelo endpoint `wss://broker.emqx.io:8084/mqtt`. Se a rede bloquear esse endereço, os modos locais seguem disponíveis.

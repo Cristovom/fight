@@ -301,6 +301,10 @@ html:is(:fullscreen,.expanded-game) #lobby{max-width:1440px;margin-inline:auto}
 #trainingTitle{margin:0;color:#ffda62;font:bold italic clamp(18px,5vw,24px)/1.15 Arial,sans-serif}
 .training-actions{display:grid;gap:7px}
 #trainingOptions button{min-height:44px}
+.training-exercise{display:flex;align-items:end;flex-wrap:wrap;gap:8px;margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid #593c71}
+.training-exercise label{flex:1 1 160px;color:#eadcf4;font-weight:700}
+.training-exercise select{min-height:44px;width:100%;max-width:none;background:#35204a;border-color:#755393;font-weight:400}
+.training-exercise .hot{flex:auto;padding:8px 12px;font-size:14px}
 .training-actions button{text-align:left;background:#35204a;border-color:#755393}
 .training-actions button:is(:hover,:focus-visible){border-color:#ffcf3e}
 #trainingGuard{display:flex;justify-content:space-between;align-items:center;gap:10px}
@@ -308,7 +312,16 @@ html:is(:fullscreen,.expanded-game) #lobby{max-width:1440px;margin-inline:auto}
 #trainingGuard[aria-pressed=true] #trainingGuardState{color:#ffdf62}
 #trainingStatus{margin:10px 0 0;color:#9beed9;font-weight:bold}
 #trainingStatus:empty{display:none}
-.training-tip{margin:14px 0 0;color:#eeddf6;font-size:14px}
+#trainingGuide{
+ display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 10px;
+ margin-bottom:8px;padding:8px 12px;border:1px solid #835aa2;border-left:3px solid #ffda62;
+ border-radius:6px;background:#21142d;color:#f8efff;font-size:clamp(12px,1.8vw,15px);
+}
+#trainingGuideTitle{font-size:clamp(14px,2vw,18px)}
+#trainingGuideProgress{color:#ffda62;font-weight:700;font-variant-numeric:tabular-nums}
+#trainingGuide p{grid-column:1/-1;margin:0;color:#eadcf4}
+#trainingGuide.complete{border-left-color:#9beed9}
+#trainingGuide.complete #trainingGuideProgress{color:#9beed9}
 #replayDialog{
  width:min(1560px,calc(100vw - 24px));max-width:none;
  height:min(1050px,calc(100dvh - 24px),calc(56.25vw + 180px));max-height:none;

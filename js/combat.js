@@ -19,7 +19,7 @@ const set=(f,a)=>{
 const idx=f=>Math.floor(f.t*(FPS[f.anim]||1));
 const free=f=>f.anim==='idle'||f.anim==='andar'||f.anim==='defesa'||f.anim==='carga'||f.anim==='agachado';
 const jumping=f=>f.anim==='pulo'&&idx(f)>=2&&idx(f)<=6;
-function update(f,o,inp,dt){
+function update(f,o,inp,dt,onStrike){
  if(f.statusTime>0&&f.hp>0){f.statusTime=Math.max(0,f.statusTime-dt);if(!f.statusTime)set(f,'idle');return}
  f.t+=dt; f.cool=Math.max(0,(f.cool||0)-dt);
  if(f.ko>0){f.ko-=dt;if(f.ko<=0){f.hp=100;set(f,'idle');f.x=f.dummy?860:420}}
@@ -45,7 +45,10 @@ function update(f,o,inp,dt){
   if(a==='pulo'&&idx(f)>=2&&idx(f)<=6)f.x+=f.vx*dt;
   if(a==='dano'){f.x+=f.kbd*f.kb*dt;f.kb=Math.max(0,f.kb-700*dt)}
   if(a==='soco'&&inp.kick)f.kickQueued=true;
-  if(ACT[a]&&!f.hit&&ACT[a].f.includes(idx(f)))strike(f,o,a);
+  if(ACT[a]&&!f.hit&&ACT[a].f.includes(idx(f))){
+   const outcome=strike(f,o,a);
+   if(outcome)onStrike?.(f,a,outcome);
+  }
   if(a==='soco'&&f.punchLanded&&f.kickQueued&&f.t>=PUNCH_LINK_TIME){
    set(f,'chute');f.comboKick=true;
   }else if(idx(f)>=n&&f.ko<=0)set(f,'idle');
@@ -57,10 +60,11 @@ function strike(a,d,kind){
  const attack=ACT[kind];
  const distance=(d.x-a.x)*a.dir;
  if(distance<-30||distance>attack.reach)return;
- a.hit=true;if(jumping(d))return sparks.push({x:d.x,y:GY-60,t:0,txt:'ESQUIVOU',c:'#ffd84a'});
+ a.hit=true;
+ if(jumping(d)){sparks.push({x:d.x,y:GY-60,t:0,txt:'ESQUIVOU',c:'#ffd84a'});return}
  const blocked=d.anim==='defesa'&&!d.rel&&idx(d)>=3;
- if(blocked){d.hp=Math.max(0,d.hp-1);d.x+=a.dir*16;sparks.push({x:d.x,y:GY-190,t:0,txt:'BLOQUEOU',c:'#6cc4ff'});return}
- if(kind==='especial'){const id=selected[a===P?0:1];if(id==='camiseta'||id==='vinho'){set(d,'dano');d.statusTime=STUN_DURATION;d.statusKind=id==='vinho'?2:1;return}}
+ if(blocked){d.hp=Math.max(0,d.hp-1);d.x+=a.dir*16;sparks.push({x:d.x,y:GY-190,t:0,txt:'BLOQUEOU',c:'#6cc4ff'});return 'blocked'}
+ if(kind==='especial'){const id=selected[a===P?0:1];if(id==='camiseta'||id==='vinho'){set(d,'dano');d.statusTime=STUN_DURATION;d.statusKind=id==='vinho'?2:1;return 'hit'}}
  const combo=kind==='chute'&&a.comboKick&&d.anim==='dano'&&!d.statusTime;
  d.hp=Math.max(0,d.hp-attack.dmg);
  if(attack.energyGain)a.energy=Math.min(100,a.energy+attack.energyGain);
@@ -69,6 +73,7 @@ function strike(a,d,kind){
  sparks.push({x:Math.max(92,Math.min(W-92,d.x)),y:GY-190,t:0,
   txt:combo?'2 GOLPES':kind==='chute'?'POW!':'PAF!',c:combo?'#ffdf62':'#ff6a3d'});
  if(d.hp<=0)d.ko=1.8;
+ return combo?'combo':'hit';
 }
 function sprite(f){
  if(f.anim==='idle')return{fr:A.defesa[0],br:1};

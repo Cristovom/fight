@@ -38,7 +38,13 @@
  <h2 id="arenaTitle"></h2>
  <div id="arenas"></div>
 </section>
-<section id="match" hidden><div id="arcadeHud" hidden><span id="arcadeStep"></span><span id="arcadeArena"></span><div id="arcadeTrack" aria-hidden="true"></div></div><div class="hud">
+<section id="match" hidden><div id="arcadeHud" hidden><span id="arcadeStep"></span><span id="arcadeArena"></span><div id="arcadeTrack" aria-hidden="true"></div></div>
+<div id="trainingGuide" hidden>
+ <strong id="trainingGuideTitle"></strong>
+ <span id="trainingGuideProgress" role="status"></span>
+ <p id="trainingGuideInstruction"></p>
+</div>
+<div class="hud">
  <div class="fighter-hud">
   <img class="hud-face" id="leftFace" alt=""><b id="leftName"></b>
   <div class="hud-meter"><label for="hp1">Vida</label><progress id="hp1" aria-label="Vida do lutador à esquerda" max="100" value="100"></progress><span id="hp1Value" aria-hidden="true">100</span></div>
@@ -58,13 +64,23 @@
   <h2 id="trainingTitle">Opções de treino</h2>
   <form method="dialog"><button type="submit">Voltar</button></form>
  </header>
+ <div class="training-exercise">
+  <label>Exercício guiado
+   <select id="trainingExercise">
+    <option value="">Treino livre</option>
+    <option value="defense">Defesa</option>
+    <option value="combo">Combo</option>
+    <option value="special">Especial</option>
+   </select>
+  </label>
+  <button id="trainingApply" class="hot" type="button" disabled>Iniciar exercício</button>
+ </div>
  <div class="training-actions">
   <button type="button" id="trainingGuard" aria-pressed="false">Guarda do adversário <span id="trainingGuardState" aria-hidden="true">Desligada</span></button>
   <button type="button" id="trainingCharge">Encher barra de especial</button>
   <button type="button" id="trainingReset">Reiniciar treino</button>
  </div>
  <p id="trainingStatus" role="status"></p>
- <p class="training-tip">Para fazer o combo, acerte um soco de perto e aperte chute antes do fim da animação.</p>
 </dialog>
 <dialog id="replayDialog" aria-labelledby="replayTitle">
  <header class="replay-head">
@@ -213,4 +229,4 @@
   <p id="profileNotice" role="status" hidden></p>
  </div>
 </dialog>
-</main><script src="js/sprites.js"></script><script src="js/catalog.js"></script><script src="js/arcade.js"></script><script src="js/arcade-records.js"></script><script src="shared/arcade-ranking.js"></script><script src="js/arcade-online.js"></script><script src="js/combat.js"></script><script src="js/effects.js"></script><script src="js/preferences.js"></script><script src="js/game.js"></script><script src="js/replay.js"></script><script src="js/display.js"></script><script src="js/pad-layouts.js"></script><script src="js/gamepad.js"></script><script src="js/pad-calibration.js"></script><script src="js/relay.js"></script><script src="js/online.js"></script></body></html>
+</main><script src="js/sprites.js"></script><script src="js/catalog.js"></script><script src="js/arcade.js"></script><script src="js/arcade-records.js"></script><script src="shared/arcade-ranking.js"></script><script src="js/arcade-online.js"></script><script src="js/combat.js"></script><script src="js/effects.js"></script><script src="js/preferences.js"></script><script src="js/game.js"></script><script src="js/training.js"></script><script src="js/replay.js"></script><script src="js/display.js"></script><script src="js/pad-layouts.js"></script><script src="js/gamepad.js"></script><script src="js/pad-calibration.js"></script><script src="js/relay.js"></script><script src="js/online.js"></script></body></html>
