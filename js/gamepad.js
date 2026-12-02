@@ -240,6 +240,7 @@ function padScope(){
  if(el('net').open)return el('net');
  if(el('records').open)return el('records');
  if(el('replayDialog').open)return el('replayDialog');
+ if(trainingDialog.open)return trainingDialog;
  if(!el('entry').hidden)return el('entry');
  return document.querySelector('main');
 }
@@ -338,6 +339,7 @@ function cancelMenu(){
  if(el('net').open){el('net').close();return}
  if(el('records').open){el('records').close();return}
  if(el('replayDialog').open){el('replayDialog').close();return}
+ if(trainingDialog.open){trainingDialog.close();return}
  if(phase==='paused'){pauseGame();return}
  if(phase==='end'){menu();return}
  if(!el('lobby').hidden){
@@ -472,7 +474,7 @@ function pollGamepads(){
   const bindings=activeProfile(Math.max(0,player),pad);
   const confirm=edges.includes(bindings.menuConfirm||'b:'+layout.confirm);
   const back=edges.includes(bindings.menuBack||'b:'+layout.back);
-  if(!el('settings').open&&!el('net').open&&phase==='fight'){
+  if(!el('settings').open&&!el('net').open&&!trainingDialog.open&&phase==='fight'){
    if(start&&player>=0){
     if(mode==='remote')openSettingsFromPad();
     else pauseGame();

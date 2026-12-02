@@ -1,6 +1,7 @@
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 const W=1280,GY=655,FPS={especial:2.5,queda:5,andar:12,soco:16,chute:14,pulo:11,dano:12,defesa:16};
 const STUN_DURATION=5;
+const PUNCH_LINK_TIME=6/FPS.soco;
 const ACT={
  especial:{f:[2],reach:1280,dmg:19},
  soco:{f:[4,5],reach:170,dmg:6,energyGain:4},
@@ -9,9 +10,12 @@ const ACT={
 const keys={},press={};let guardDummy=false,sparks=[];
 function load(){const ps=[];for(const k in A){if(k==='bg'){const i=new Image();i.src=A.bg;A.bgi=i;ps.push(i.decode());continue}
  A[k].forEach(f=>{f.img=new Image();f.img.src=f.s;ps.push(f.img.decode())})}return Promise.all(ps)}
-const mk=(x,dir,dummy)=>({x,dir,anim:'idle',t:0,hp:100,hit:false,dummy,rel:false,vx:0,kb:0,kbd:1,statusTime:0,statusKind:0,energy:0,cool:0,ko:0});
+const mk=(x,dir,dummy)=>({x,dir,anim:'idle',t:0,hp:100,hit:false,dummy,rel:false,vx:0,kb:0,kbd:1,statusTime:0,statusKind:0,energy:0,cool:0,ko:0,punchLanded:false,kickQueued:false,comboKick:false});
 const P=mk(420,1,false),D=mk(860,-1,true);
-const set=(f,a)=>{f.anim=a;f.t=0;f.hit=false;f.rel=false};
+const set=(f,a)=>{
+ f.anim=a;f.t=0;f.hit=false;f.rel=false;
+ f.punchLanded=false;f.kickQueued=false;f.comboKick=false;
+};
 const idx=f=>Math.floor(f.t*(FPS[f.anim]||1));
 const free=f=>f.anim==='idle'||f.anim==='andar'||f.anim==='defesa'||f.anim==='carga'||f.anim==='agachado';
 const jumping=f=>f.anim==='pulo'&&idx(f)>=2&&idx(f)<=6;
@@ -40,8 +44,11 @@ function update(f,o,inp,dt){
   const a=f.anim,n=A[a]?A[a].length:4;
   if(a==='pulo'&&idx(f)>=2&&idx(f)<=6)f.x+=f.vx*dt;
   if(a==='dano'){f.x+=f.kbd*f.kb*dt;f.kb=Math.max(0,f.kb-700*dt)}
+  if(a==='soco'&&inp.kick)f.kickQueued=true;
   if(ACT[a]&&!f.hit&&ACT[a].f.includes(idx(f)))strike(f,o,a);
-  if(idx(f)>=n&&f.ko<=0)set(f,'idle');
+  if(a==='soco'&&f.punchLanded&&f.kickQueued&&f.t>=PUNCH_LINK_TIME){
+   set(f,'chute');f.comboKick=true;
+  }else if(idx(f)>=n&&f.ko<=0)set(f,'idle');
  }
  f.x=Math.max(90,Math.min(W-90,f.x));
 }
@@ -54,10 +61,13 @@ function strike(a,d,kind){
  const blocked=d.anim==='defesa'&&!d.rel&&idx(d)>=3;
  if(blocked){d.hp=Math.max(0,d.hp-1);d.x+=a.dir*16;sparks.push({x:d.x,y:GY-190,t:0,txt:'BLOQUEOU',c:'#6cc4ff'});return}
  if(kind==='especial'){const id=selected[a===P?0:1];if(id==='camiseta'||id==='vinho'){set(d,'dano');d.statusTime=STUN_DURATION;d.statusKind=id==='vinho'?2:1;return}}
+ const combo=kind==='chute'&&a.comboKick&&d.anim==='dano'&&!d.statusTime;
  d.hp=Math.max(0,d.hp-attack.dmg);
  if(attack.energyGain)a.energy=Math.min(100,a.energy+attack.energyGain);
+ if(kind==='soco'&&d.hp>0)a.punchLanded=true;
  set(d,kind==='especial'||!d.hp?'queda':'dano');d.kb=260;d.kbd=a.dir;
- sparks.push({x:d.x,y:GY-190,t:0,txt:kind==='chute'?'POW!':'PAF!',c:'#ff6a3d'});
+ sparks.push({x:Math.max(92,Math.min(W-92,d.x)),y:GY-190,t:0,
+  txt:combo?'2 GOLPES':kind==='chute'?'POW!':'PAF!',c:combo?'#ffdf62':'#ff6a3d'});
  if(d.hp<=0)d.ko=1.8;
 }
 function sprite(f){

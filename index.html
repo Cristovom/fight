@@ -52,7 +52,20 @@
   <div class="hud-meter"><label for="hp2">Vida</label><progress id="hp2" aria-label="Vida do lutador à direita" max="100" value="100"></progress><span id="hp2Value" aria-hidden="true">100</span></div>
   <div class="hud-meter special"><label for="energy2">Especial</label><progress id="energy2" aria-label="Especial do lutador à direita" max="100" value="0"></progress><span id="energy2Value" aria-hidden="true">0%</span></div>
  </div>
-</div><div class="screen"><canvas id="c" width="1280" height="720" aria-label="Arena de luta"></canvas><div id="message" hidden><h2 id="msg"></h2><p id="messageDetail" hidden></p><p id="arcadePublishStatus" role="status" hidden></p><button class="hot" id="again">Jogar de novo</button><button type="button" id="watchReplay" hidden>Rever luta</button></div></div><div id="pads"></div><footer><span id="help"></span><button id="pause">Pausar</button><button id="matchSettings" type="button" aria-haspopup="dialog">Configurações</button><button id="exit">Seleção</button><span id="connectionNotice" role="status" hidden></span><span id="controlNotice" role="status" hidden></span></footer></section>
+</div><div class="screen"><canvas id="c" width="1280" height="720" aria-label="Arena de luta"></canvas><div id="message" hidden><h2 id="msg"></h2><p id="messageDetail" hidden></p><p id="arcadePublishStatus" role="status" hidden></p><button class="hot" id="again">Jogar de novo</button><button type="button" id="watchReplay" hidden>Rever luta</button></div></div><div id="pads"></div><footer><span id="help"></span><button id="pause">Pausar</button><button id="trainingOpen" type="button" aria-haspopup="dialog" hidden>Opções de treino</button><button id="matchSettings" type="button" aria-haspopup="dialog">Configurações</button><button id="exit">Seleção</button><span id="connectionNotice" role="status" hidden></span><span id="controlNotice" role="status" hidden></span></footer></section>
+<dialog id="trainingOptions" aria-labelledby="trainingTitle">
+ <header>
+  <h2 id="trainingTitle">Opções de treino</h2>
+  <form method="dialog"><button type="submit">Voltar</button></form>
+ </header>
+ <div class="training-actions">
+  <button type="button" id="trainingGuard" aria-pressed="false">Guarda do adversário <span id="trainingGuardState" aria-hidden="true">Desligada</span></button>
+  <button type="button" id="trainingCharge">Encher barra de especial</button>
+  <button type="button" id="trainingReset">Reiniciar treino</button>
+ </div>
+ <p id="trainingStatus" role="status"></p>
+ <p class="training-tip">Para fazer o combo, acerte um soco de perto e aperte chute antes do fim da animação.</p>
+</dialog>
 <dialog id="replayDialog" aria-labelledby="replayTitle">
  <header class="replay-head">
   <div><h2 id="replayTitle">Replay</h2><p id="replayMeta"></p></div>

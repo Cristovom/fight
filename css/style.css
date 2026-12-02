@@ -291,6 +291,24 @@ html:is(:fullscreen,.expanded-game) #lobby{max-width:1440px;margin-inline:auto}
 #arcadePublishStatus{margin:0 10px;color:#adf5dc;font-size:clamp(11px,2vw,15px)}
 
 #watchReplay{justify-self:center}
+#trainingOptions{
+ width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px);
+ padding:clamp(14px,3vw,22px);background:#21142d;color:#f8efff;
+ border:1px solid #835aa2;border-radius:14px;
+}
+#trainingOptions::backdrop{background:#100719c9}
+#trainingOptions header{justify-content:space-between;flex-wrap:nowrap;gap:10px;padding:0 0 14px;letter-spacing:0}
+#trainingTitle{margin:0;color:#ffda62;font:bold italic clamp(18px,5vw,24px)/1.15 Arial,sans-serif}
+.training-actions{display:grid;gap:7px}
+#trainingOptions button{min-height:44px}
+.training-actions button{text-align:left;background:#35204a;border-color:#755393}
+.training-actions button:is(:hover,:focus-visible){border-color:#ffcf3e}
+#trainingGuard{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#trainingGuardState{font-size:13px;color:#ebd7f5}
+#trainingGuard[aria-pressed=true] #trainingGuardState{color:#ffdf62}
+#trainingStatus{margin:10px 0 0;color:#9beed9;font-weight:bold}
+#trainingStatus:empty{display:none}
+.training-tip{margin:14px 0 0;color:#eeddf6;font-size:14px}
 #replayDialog{
  width:min(1560px,calc(100vw - 24px));max-width:none;
  height:min(1050px,calc(100dvh - 24px),calc(56.25vw + 180px));max-height:none;

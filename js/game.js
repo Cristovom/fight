@@ -12,7 +12,8 @@ const docKeys=[
 ];
 const match={score:[0,0],round:1,stage:'countdown',remaining:0,verdict:null};
 const music=el('music');
-let resumeAfterSettings=false, arcadeRun=null, canWatchMatchReplay=false;
+const trainingDialog=el('trainingOptions');
+let resumeAfterSettings=false, resumeAfterTraining=false, arcadeRun=null, canWatchMatchReplay=false;
 
 function tone(hz,dur=.08){
  const amplitude=.09*settings.master*settings.effects/10000;
@@ -143,7 +144,7 @@ function control(player,key,down,source='network'){
 }
 for(const event of ['keydown','keyup']){
  addEventListener(event,e=>{
-  if(phase==='menu'||phase==='end'||el('settings').open||e.repeat)return;
+  if(phase==='menu'||phase==='end'||el('settings').open||trainingDialog.open||e.repeat)return;
   const down=event==='keydown';
   if(e.code==='Escape'&&down&&mode!=='remote'){pauseGame();return}
   if(phase!=='fight'||match.stage!=='live')return;
@@ -207,6 +208,7 @@ function start(){
  el('match').hidden=false;
  el('pause').hidden=mode==='remote';
  el('pause').textContent='Pausar';
+ el('trainingOpen').hidden=mode!=='train';
  el('controlNotice').hidden=true;
  el('connectionNotice').hidden=mode!=='remote';
  if(mode==='remote')el('connectionNotice').textContent='Online · Conectado';
@@ -272,6 +274,36 @@ function pauseGame(){
 }
 el('pause').onclick=pauseGame;
 el('exit').onclick=menu;
+function toggleTrainingGuard(){
+ guardDummy=!guardDummy;
+ el('trainingGuard').setAttribute('aria-pressed',String(guardDummy));
+ el('trainingGuardState').textContent=guardDummy?'Ligada':'Desligada';
+}
+el('trainingOpen').onclick=()=>{
+ if(mode!=='train'||trainingDialog.open)return;
+ resumeAfterTraining=phase==='fight';
+ if(resumeAfterTraining)pauseGame();
+ el('trainingStatus').textContent='';
+ el('trainingOpen').focus({preventScroll:true});
+ trainingDialog.showModal();
+ el('trainingGuard').focus({preventScroll:true});
+};
+trainingDialog.addEventListener('close',()=>{
+ if(resumeAfterTraining&&phase==='paused')pauseGame();
+ resumeAfterTraining=false;
+});
+el('trainingGuard').onclick=toggleTrainingGuard;
+el('trainingCharge').onclick=()=>{
+ P.energy=100;
+ P.cool=0;
+ updateHudMeter('energy1',P.energy,true);
+ el('trainingStatus').textContent='Especial pronto.';
+};
+el('trainingReset').onclick=()=>{
+ resumeAfterTraining=false;
+ trainingDialog.close();
+ start();
+};
 el('play').onclick=()=>{
  mode=el('mode').value;
  if(mode==='remote'){openOnline();return}
@@ -286,7 +318,7 @@ addEventListener('blur',()=>{
  if(phase==='fight'&&mode!=='remote'&&!el('settings').open)pauseGame();
 });
 addEventListener('keydown',e=>{
- if(e.code==='KeyB'&&!e.repeat&&mode==='train'&&phase==='fight'&&!el('settings').open)guardDummy=!guardDummy;
+ if(e.code==='KeyB'&&!e.repeat&&mode==='train'&&phase==='fight'&&!el('settings').open&&!trainingDialog.open)toggleTrainingGuard();
 });
 function computer(dt){
  cpuTime-=dt;
