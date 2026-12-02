@@ -266,3 +266,30 @@ html:is(:fullscreen,.expanded-game) #lobby{max-width:1440px;margin-inline:auto}
 #records .arcade-online-heading h3{margin:0}
 #rankingTable th,#rankingTable td{overflow-wrap:anywhere}
 #arcadePublishStatus{margin:0 10px;color:#adf5dc;font-size:clamp(11px,2vw,15px)}
+
+#lastReplayBtn{white-space:nowrap}
+#watchReplay{justify-self:center}
+#replayDialog{
+ width:min(1000px,calc(100vw - 24px));max-height:calc(100dvh - 24px);
+ padding:clamp(12px,2vw,20px);background:#1e1129;color:#faf0ff;
+ border:1px solid #835aa2;border-radius:14px;
+}
+#replayDialog::backdrop{background:#100719da;backdrop-filter:blur(4px)}
+#replayDialog header{justify-content:space-between;gap:8px;padding:0;letter-spacing:0}
+#replayTitle{margin:0;color:#ffda62;font:bold italic clamp(22px,4vw,32px)/1.1 Arial,sans-serif}
+#replayMeta{margin:8px 0 10px;color:#e9d8f0;font-size:14px}
+.replay-hud{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:5px;margin-bottom:5px}
+.replay-hud>div{
+ display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:5px 12px;
+ padding:6px 8px;background:#322043;border:1px solid #684786;border-radius:6px;
+ font-size:clamp(11px,2vw,14px);overflow-wrap:anywhere;
+}
+.replay-hud span{color:#c2faad}
+.replay-hud .replay-round{justify-content:center;text-align:center;font-weight:bold}
+.replay-hud .replay-round span{color:#ffda62}
+#replayCanvas{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:#0d0812}
+.replay-controls{display:flex;align-items:center;gap:9px;margin-top:12px;flex-wrap:wrap}
+.replay-controls label{display:grid;gap:3px;color:#eee2f5;font-size:13px}
+.replay-controls label:has(input){flex:1;min-width:128px}
+#replayTimeline{width:100%;accent-color:#ffda62;cursor:pointer}
+#replayPosition{color:#aeefeb;font:bold 13px monospace}

@@ -1,4 +1,4 @@
-# Pimentas Fight v17
+# Pimentas Fight v18
 
 Extraia o ZIP em uma pasta limpa. Na Vercel, use a pasta que contém `index.html` como raiz do projeto. O jogo é estático e não precisa de etapa de build.
 
@@ -53,6 +53,12 @@ O ranking serve para partidas casuais e recebe os tempos medidos pelo navegador.
 
 O jogo e os recordes locais funcionam sem configurar o banco. As salas do duelo online são independentes do ranking.
 
+## Replay
+
+A última luta concluída no Solo, Duelo local ou Arcade fica salva neste navegador. Use **Rever luta** na tela do resultado ou **Rever última luta** na seleção. A próxima luta concluída nesses modos substitui a gravação anterior.
+
+O replay reúne os rounds da luta e pula as pausas e as contagens de início. Use **Reproduzir**, a barra de posição e o seletor de velocidade para rever os golpes. A reprodução acompanha a preferência de efeitos visuais. Com o controle, esquerda e direita na barra pulam em passos de dois segundos e ○ fecha o painel.
+
 ## Partidas e salas
 
 O treino continua livre. Os outros modos usam até três rounds de 60 segundos. A série termina ao chegar a duas vitórias ou após o terceiro round. Em caso de tempo esgotado, vence quem tiver mais vida. Rounds empatados não dão ponto.
@@ -66,4 +72,4 @@ O treino continua livre. Os outros modos usam até três rounds de 60 segundos. 
 
 O jogo informa quando a luta está sincronizando ou quando a conexão fica instável. Para sair durante a luta usando o controle, abra as configurações com Start e selecione **Sair da sala**. O anfitrião pode receber outro convidado se alguém sair antes de começar.
 
-As versões v14 a v17 usam o mesmo protocolo de duelo online. O jogo precisa estar hospedado em HTTPS. A sala usa o servidor público EMQX pelo endpoint `wss://broker.emqx.io:8084/mqtt`. Se a rede bloquear esse endereço, os modos locais seguem disponíveis.
+As versões v14 a v18 usam o mesmo protocolo de duelo online. O jogo precisa estar hospedado em HTTPS. A sala usa o servidor público EMQX pelo endpoint `wss://broker.emqx.io:8084/mqtt`. Se a rede bloquear esse endereço, os modos locais seguem disponíveis.

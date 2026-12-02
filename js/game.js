@@ -12,7 +12,7 @@ const docKeys=[
 ];
 const match={score:[0,0],round:1,stage:'countdown',remaining:0,verdict:null};
 const music=el('music');
-let resumeAfterSettings=false, arcadeRun=null;
+let resumeAfterSettings=false, arcadeRun=null, canWatchMatchReplay=false;
 
 function tone(hz,dur=.08){
  const amplitude=.09*settings.master*settings.effects/10000;
@@ -182,6 +182,7 @@ function overlay(title,button,cb,{detail='',kind='',knockout=false}={}){
  el('messageDetail').textContent=detail;
  el('messageDetail').hidden=!detail;
  el('arcadePublishStatus').hidden=true;
+ el('watchReplay').hidden=!(match.stage==='result'&&phase==='end'&&canWatchMatchReplay);
  message.hidden=false;
  el('again').hidden=!button;
  el('again').disabled=false;
@@ -202,6 +203,8 @@ function resetRound(){
 }
 function start(){
  phase='fight';
+ canWatchMatchReplay=false;
+ beginReplayCapture();
  sendTimer=0;
  el('net').close();
  el('lobby').hidden=true;
@@ -248,6 +251,8 @@ function renderArcadeHud(){
  });
 }
 function menu(){
+ recording=null;
+ canWatchMatchReplay=false;
  if(arcadeRun){
   selected=arcadeRun.home.lineup;
   arena=arcadeRun.home.arena;
@@ -298,14 +303,13 @@ function computer(dt){
  }
  cpuTime=.12+Math.random()*.19;const gap=P.x-D.x,dist=Math.abs(gap);ai={};if(D.energy<100&&dist>250&&Math.random()<.6){ai.charge=true}else if(dist>133){ai[gap>0?'right':'left']=true}else{const roll=Math.random();if(roll<.32)ai.block=true;else if(roll<.67)ai.punch=true;else if(roll<.91)ai.kick=true;else if(!D.cool)ai.special=true;else ai.jump=true}return ai}
 const standardRows=['defesa','andar','pulo','soco','chute','dano','queda','especial'];
-function drawPlayer(f,index){
- const id=selected[index];
+function drawPlayer(ctx,f,id,mirror=false){
  if(f.statusTime>0&&f.statusKind===1&&f.hp>0&&f.anim!=='queda'){
-  drawStunned(f,id);
+  drawStunned(ctx,f,id);
   return;
  }
- if(f.anim==='carga'){drawCharge(f,id);return}
- if(f.anim==='especial'&&drawSignature(f,id))return;
+ if(f.anim==='carga'){drawCharge(ctx,f,id);return}
+ if(f.anim==='especial'&&drawSignature(ctx,f,id))return;
  const crouched=f.anim==='agachado';
  const act=crouched||f.anim==='idle'||f.anim==='especial'?'defesa':f.anim;
  const jump=act==='pulo'?Math.sin(Math.PI*Math.min(1,f.t*FPS.pulo/8))*220:0;
@@ -314,7 +318,7 @@ function drawPlayer(f,index){
  // Scale around the planted feet so the shoulders move without sliding the stance.
  ctx.translate(f.x,GY-jump);
  ctx.scale(f.dir*(1+breath*.008),crouched ? .75 : 1+breath*.023);
- if(index&&selected[0]===selected[1])ctx.filter='hue-rotate(130deg)';
+ if(mirror)ctx.filter='hue-rotate(130deg)';
  if(id==='palmeiras'&&A[act]){
   const fr=crouched?A.defesa[4]:sprite(f).fr;
   ctx.drawImage(fr.img,-fr.ax,-fr.ay,fr.w,fr.h);
@@ -328,10 +332,10 @@ function drawPlayer(f,index){
  }
  ctx.restore();
 }
-function drawImpact(s){
+function drawImpact(ctx,s){
  const isHit=s.txt==='POW!'||s.txt==='PAF!';
  if(reducedVisuals){
-  drawFightCue(isHit?'ACERTOU':s.txt,s.x,s.y-28);
+  drawFightCue(ctx,isHit?'ACERTOU':s.txt,s.x,s.y-28);
   return;
  }
  if(isHit){
@@ -361,11 +365,16 @@ function updateHudMeter(id,value,special){
   else meter.removeAttribute('aria-valuetext');
  }
 }
+function drawArena(ctx,arenaId,lineup,left,right,impacts){
+ ctx.drawImage(backgrounds[arenaId],0,0,W,720);
+ drawPlayer(ctx,left,lineup[0]);
+ drawPlayer(ctx,right,lineup[1],lineup[0]===lineup[1]);
+ drawEffects(ctx,left,right,lineup[0]);
+ drawEffects(ctx,right,left,lineup[1]);
+ for(const impact of reducedVisuals?impacts.slice(-1):impacts)drawImpact(ctx,impact);
+}
 function render(dt){
- ctx.drawImage(backgrounds[arena],0,0,W,720);
- drawPlayer(P,0);drawPlayer(D,1);
- drawEffects(P,D,0);drawEffects(D,P,1);
- for(const spark of reducedVisuals?sparks.slice(-1):sparks)drawImpact(spark);
+ drawArena(ctx,arena,selected,P,D,sparks);
  sparks=sparks.filter(s=>(s.t+=dt)<.45);
  updateHudMeter('hp1',P.hp,false);
  updateHudMeter('hp2',D.hp,false);
@@ -468,12 +477,16 @@ function advanceSequence(dt){
  match.remaining=Math.max(0,match.remaining-dt);
  if(match.stage==='countdown'){
   if(!match.remaining){
-   match.stage='live';clearInputs();tone(660,.17);
+   match.stage='live';clearInputs();captureReplayFrame(0,true);tone(660,.17);
   }
   showRoundOverlay();
  }else if(!match.remaining){
   if(match.round===3||match.score.some(value=>value===2)){
-   match.stage='result';phase='end';showRoundOverlay();
+   match.stage='result';
+   phase='end';
+   const winner=match.score[0]===match.score[1]?-1:Number(match.score[1]>match.score[0]);
+   canWatchMatchReplay=finishReplayCapture(resultTitle(winner));
+   showRoundOverlay();
   }else{
    match.round++;resetRound();
   }
@@ -509,14 +522,17 @@ function frame(ts){
  pollGamepads();
  if(phase==='fight'){
   if(!guest){
-   if(match.stage==='live')tickCombat(dt,elapsed);
-   else advanceSequence(elapsed);
+   if(match.stage==='live'){
+    tickCombat(dt,elapsed);
+    captureReplayFrame(dt,match.stage!=='live');
+   }else advanceSequence(elapsed);
 
   }
   if(mode==='remote')onlineFrame(dt);
   taps[0]={};taps[1]={};
   render(dt);
  }
+ stepReplay(ts);
  requestAnimationFrame(frame);
 }
 async function init(){
@@ -528,15 +544,17 @@ async function init(){
  await Promise.all([load(),loadSpecialArt(),...images.map(async ([group,src,id])=>{
   const img=new Image();img.src=src;await img.decode();group[id]=img;
  })]);
- el('play').disabled=false;choose();
+ el('play').disabled=false;choose();syncReplayButton();
  if(document.activeElement===el('mode')&&el('lobby').dataset.openedWhileLoading){
   el('play').focus({preventScroll:true});
  }
  delete el('lobby').dataset.openedWhileLoading;
  openRoomInvite();
 }
-addEventListener('DOMContentLoaded',()=>requestAnimationFrame(frame),{once:true});
-init().catch(error=>{
- console.error(error);
- el('play').textContent='Falha ao carregar. Recarregue a página.';
-});
+addEventListener('DOMContentLoaded',()=>{
+ requestAnimationFrame(frame);
+ init().catch(error=>{
+  console.error(error);
+  el('play').textContent='Falha ao carregar. Recarregue a página.';
+ });
+},{once:true});

@@ -13,7 +13,7 @@ async function loadSpecialArt(){
   art[id]=img;
  }));
 }
-function drawFightCue(text,x,y){
+function drawFightCue(ctx,text,x,y){
  ctx.save();
  ctx.font='bold 19px sans-serif';
  ctx.textAlign='center';
@@ -25,10 +25,10 @@ function drawFightCue(text,x,y){
  ctx.fillText(text,center,y);
  ctx.restore();
 }
-function drawCharge(f,id){
+function drawCharge(ctx,f,id){
  if(reducedVisuals){
-  paint(id+'-charge',f.x,GY,260,f.dir);
-  drawFightCue('CARREGANDO',f.x,GY-280);
+  paint(ctx,id+'-charge',f.x,GY,260,f.dir);
+  drawFightCue(ctx,'CARREGANDO',f.x,GY-280);
   return;
  }
  const pulse=.5+.5*Math.sin(f.t*12);
@@ -41,7 +41,7 @@ function drawCharge(f,id){
  ctx.fillStyle=glow;
  ctx.fillRect(f.x-110,center-110,220,220);
  ctx.restore();
- paint(id+'-charge',f.x,GY,260+pulse*3,f.dir);
+ paint(ctx,id+'-charge',f.x,GY,260+pulse*3,f.dir);
  ctx.save();
  ctx.fillStyle=f.energy>=100?'#ffe095':'#f6c7ff';
  for(let i=0;i<5;i++){
@@ -53,27 +53,27 @@ function drawCharge(f,id){
  }
  ctx.restore();
 }
-function paint(id,x,y,height,dir=1,angle=0){const im=art[id];if(!im)return;const w=im.width*height/im.height;ctx.save();ctx.translate(x,y);ctx.scale(dir,1);ctx.rotate(angle);ctx.drawImage(im,-w/2,-height,w,height);ctx.restore()}
-function drawSignature(f,id){
- if(id==='boxe'){paint('boxe-charge',f.x,GY,260,f.dir);return true}
- if(!art[id+'-sp0'])return false;const t=Math.min(1,f.t/1.6),step=t<.26?0:t<.64?1:2;const hop=id==='palmeiras'&&!reducedVisuals?Math.sin(t*Math.PI):0;let height=280;if(id==='shorts'&&step<2||id==='palmeiras')height=step===1?205:220;if(id==='oculos'&&step===1)height=320;paint(id+'-sp'+step,f.x-hop*90*f.dir,GY-hop*145,height,f.dir);return true}
+function paint(ctx,id,x,y,height,dir=1,angle=0){const im=art[id];if(!im)return;const w=im.width*height/im.height;ctx.save();ctx.translate(x,y);ctx.scale(dir,1);ctx.rotate(angle);ctx.drawImage(im,-w/2,-height,w,height);ctx.restore()}
+function drawSignature(ctx,f,id){
+ if(id==='boxe'){paint(ctx,'boxe-charge',f.x,GY,260,f.dir);return true}
+ if(!art[id+'-sp0'])return false;const t=Math.min(1,f.t/1.6),step=t<.26?0:t<.64?1:2;const hop=id==='palmeiras'&&!reducedVisuals?Math.sin(t*Math.PI):0;let height=280;if(id==='shorts'&&step<2||id==='palmeiras')height=step===1?205:220;if(id==='oculos'&&step===1)height=320;paint(ctx,id+'-sp'+step,f.x-hop*90*f.dir,GY-hop*145,height,f.dir);return true}
 const stunFrames=[0,1,2,1];
-function drawStunned(f,id){
+function drawStunned(ctx,f,id){
  if(reducedVisuals){
-  paint(id+'-stun0',f.x,GY,285,f.dir);
+  paint(ctx,id+'-stun0',f.x,GY,285,f.dir);
   return;
  }
  const elapsed=STUN_DURATION-f.statusTime;
  const frame=stunFrames[Math.floor(Math.max(0,elapsed)*7)%stunFrames.length];
  const sway=Math.sin(elapsed*Math.PI*3.5)*4;
- paint(id+'-stun'+frame,f.x+sway,GY,frame===1?266:285,f.dir,sway*.003);
+ paint(ctx,id+'-stun'+frame,f.x+sway,GY,frame===1?266:285,f.dir,sway*.003);
 }
 
-function drawCondition(f){
+function drawCondition(ctx,f){
  if(f.statusTime<=0||f.hp<=0)return;
  if(reducedVisuals){
   const label=f.statusKind===2?'SONO':'ATORDOADO';
-  drawFightCue(label+' '+Math.ceil(f.statusTime),f.x,GY-312);
+  drawFightCue(ctx,label+' '+Math.ceil(f.statusTime),f.x,GY-312);
   return;
  }
  ctx.save();
@@ -108,14 +108,14 @@ function passThrough(progress,impact,entry,exit){
   : impact+(exit-impact)*(progress-.5)*2;
 }
 
-function drawEffects(f,d,i){
- drawCondition(f);
+function drawEffects(ctx,f,d,id){
+ drawCondition(ctx,f);
  if(f.anim!=='especial')return;
  if(reducedVisuals){
-  drawFightCue('ESPECIAL',f.x,GY-340);
+  drawFightCue(ctx,'ESPECIAL',f.x,GY-340);
   return;
  }
- const id=selected[i],t=Math.min(1,f.t/1.6),dir=f.dir;
+ const t=Math.min(1,f.t/1.6),dir=f.dir;
  const flight=Math.max(0,Math.min(1,(t-.48)/.37)),x=f.x+(d.x-f.x)*flight;
  if(id==='boxe'){
   const hit=Math.max(0,Math.min(1,(t-.12)/.36));
@@ -125,7 +125,7 @@ function drawEffects(f,d,i){
   const fadeIn=Math.min(1,t*7),fadeOut=Math.min(1,(1-t)*7);
   ctx.save();
   ctx.globalAlpha=fadeIn*fadeOut;
-  paint(t<.47?'lula0':'lula1',cameoX,GY,t<.47?365:285,dir);
+  paint(ctx,t<.47?'lula0':'lula1',cameoX,GY,t<.47?365:285,dir);
   ctx.restore();
  }
  if(id==='palmeiras'){
@@ -134,7 +134,7 @@ function drawEffects(f,d,i){
   const entry=dir===1?-halfWidth:W+halfWidth;
   const exit=dir===1?W+halfWidth:-halfWidth;
   const impact=d.x-dir*halfWidth*.86;
-  paint('train',passThrough(t,impact,entry,exit),GY-4,height,dir);
+  paint(ctx,'train',passThrough(t,impact,entry,exit),GY-4,height,dir);
  }
  if(id==='oculos'){
   const height=188;
@@ -147,15 +147,15 @@ function drawEffects(f,d,i){
    ctx.save();
    ctx.globalAlpha=Math.min(1,progress*9,(1-progress)*12,(1-t)*14);
    const bikeX=passThrough(progress,d.x-dir*halfWidth*.85,entry,exit);
-   paint('bike',bikeX,GY-3,height,dir,Math.sin(progress*Math.PI)*-.1);
+   paint(ctx,'bike',bikeX,GY-3,height,dir,Math.sin(progress*Math.PI)*-.1);
    ctx.restore();
   }
  }
  if((id==='celular'||id==='faixa')&&flight>0&&flight<1)
-  paint(id==='celular'?'bread':'cola',x,GY-145-105*Math.sin(flight*Math.PI),id==='celular'?80:108,dir,flight*.65);
+  paint(ctx,id==='celular'?'bread':'cola',x,GY-145-105*Math.sin(flight*Math.PI),id==='celular'?80:108,dir,flight*.65);
  if(id==='shorts'&&t>.15){
   const n=t<.4?0:t<.78?1:2;
-  paint('plataforma-sp'+n,d.x-dir*120,GY,275,dir);
+  paint(ctx,'plataforma-sp'+n,d.x-dir*120,GY,275,dir);
  }
  if(id==='opeth'){
   const distance=Math.max(0,Math.abs(d.x-f.x)-34);
@@ -168,7 +168,7 @@ function drawEffects(f,d,i){
    : impactSpot+(servingSpot-impactSpot)*returnRun;
   ctx.save();
   ctx.globalAlpha=Math.min(1,t*12,(1-t)*12);
-  paint(t>.78?'waiter2':'waiter'+Math.floor(t*18)%2,position,GY,340,t<.5?dir:-dir);
+  paint(ctx,t>.78?'waiter2':'waiter'+Math.floor(t*18)%2,position,GY,340,t<.5?dir:-dir);
   ctx.restore();
  }
 }

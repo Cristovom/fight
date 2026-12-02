@@ -224,6 +224,7 @@ el('padLayout').onchange=e=>{
 };
 el('settings').addEventListener('close',()=>{endFieldEdit(false);closeEditor();statusTextForProfile('')});
 el('net').addEventListener('close',()=>endFieldEdit(false));
+el('replayDialog').addEventListener('close',()=>endFieldEdit(false));
 el('settings').addEventListener('cancel',e=>{
  if(endFieldEdit(false)){e.preventDefault();return}
  if(calibration){e.preventDefault();endCalibration(true);return}
@@ -238,6 +239,7 @@ function padScope(){
  if(el('settings').open)return el('settings');
  if(el('net').open)return el('net');
  if(el('records').open)return el('records');
+ if(el('replayDialog').open)return el('replayDialog');
  if(!el('entry').hidden)return el('entry');
  return document.querySelector('main');
 }
@@ -260,7 +262,7 @@ function adjustField(node,amount){
   const index=Math.max(0,Math.min(node.options.length-1,node.selectedIndex+amount));
   node.selectedIndex=index;
  }else{
-  node.valueAsNumber=Math.max(Number(node.min),Math.min(Number(node.max),node.valueAsNumber+amount*(Number(node.step)||1)));
+  node.valueAsNumber=Math.max(Number(node.min),Math.min(Number(node.max),node.valueAsNumber+amount*(node===el('replayTimeline')?2000:Number(node.step)||1)));
   node.dispatchEvent(new Event('input',{bubbles:true}));
  }
 }
@@ -334,6 +336,7 @@ function cancelMenu(){
  }
  if(el('net').open){el('net').close();return}
  if(el('records').open){el('records').close();return}
+ if(el('replayDialog').open){el('replayDialog').close();return}
  if(phase==='paused'){pauseGame();return}
  if(phase==='end'){menu();return}
  if(!el('lobby').hidden){
