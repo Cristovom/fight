@@ -146,6 +146,17 @@ select[data-pad-editing=true]{outline-color:#64e7d6;border-color:#64e7d6}
 #arcadeInfo{padding:14px;text-align:left;background:#1d102a;border:1px solid #70508c;border-top:3px solid #fbd655;border-radius:10px}
 #arcadeInfo h2{margin:0;color:#ffdd65;font:bold italic clamp(17px,2vw,27px)/1.05 Arial,sans-serif}
 #arcadeInfo p{margin:6px 0 10px;color:#f1dff7;font-size:13px}
+#survivalInfo{padding:14px;text-align:left;background:#1d102a;border:1px solid #70508c;border-top:3px solid #fbd655;border-radius:10px}
+#survivalInfo h2{margin:0;color:#ffdd65;font:bold italic clamp(17px,2vw,27px)/1.05 Arial,sans-serif}
+#survivalInfo p{margin:8px 0 12px;color:#f1dff7;font-size:13px}
+.survival-record{display:grid;gap:4px;padding:10px 0;border-top:1px solid #573d6c;font-size:13px}
+.survival-record strong{color:#ffdf62;overflow-wrap:anywhere}
+#survivalHud{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;padding:8px 10px;margin-bottom:8px;background:#221430;border:1px solid #785299;border-radius:5px;font:700 clamp(10px,1.6vw,12px) monospace}
+#survivalFight{color:#ffda5d}
+#survivalWins{color:#eadcf4}
+#message[data-kind^="survival-"] h2{line-height:1.05}
+#message[data-kind^="survival-"] #messageDetail{white-space:pre-line}
+.versus figcaption{overflow-wrap:anywhere;line-height:1.2;font-size:clamp(10px,1.2vw,17px)}
 #arcadeRoute{margin:0;padding:0;list-style:none;counter-reset:arcade-fight}
 #arcadeRoute li{counter-increment:arcade-fight;display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid #573d6c;font-size:clamp(12px,1.3vw,15px)}
 #arcadeRoute li::before{content:counter(arcade-fight,decimal-leading-zero);font:700 12px monospace;color:#f5addf}
@@ -161,7 +172,7 @@ select[data-pad-editing=true]{outline-color:#64e7d6;border-color:#64e7d6}
 #message[data-kind="arcade-clear"] h2{color:#ffde58;text-shadow:3px 3px #790656}
 @media(max-width:650px){
  #lobby.arcade-selection .duel{grid-template-columns:1fr 1.2fr;align-items:center}
- #arcadeInfo{grid-column:1/-1}
+ #arcadeInfo,#survivalInfo{grid-column:1/-1}
  #arcadeRoute{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
  #arcadeHud{font-size:10px}
 }

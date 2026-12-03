@@ -86,18 +86,22 @@ refreshSliders();
 el('mute').checked=settings.muted;
 function choose(){
  const arcade=el('mode').value==='arcade';
+ const survival=el('mode').value==='survival';
  const preview=arcade?[selected[0],arcadeBoss(selected[0])]:selected;
  preview.forEach((id,i)=>{
   el('n'+i).textContent=arcade&&i===1?'Chefão · '+fighters[id]:fighters[id];
   el('h'+i).src='assets/fighters/'+id+'.webp';
  });
- el('lobby').classList.toggle('arcade-selection',arcade);
- el('roster2').hidden=arcade;
+ if(survival)el('n1').textContent='Adversário sorteado';
+ el('h1').hidden=survival;
+ el('lobby').classList.toggle('arcade-selection',arcade||survival);
+ el('roster2').hidden=arcade||survival;
  el('arcadeInfo').hidden=!arcade;
+ renderSurvivalLobby(survival);
  el('recordsBtn').hidden=!arcade;
  el('arenaTitle').hidden=el('arenas').hidden=arcade;
  el('arenaTitle').textContent='Arena · '+stages[arena];
- if(!el('play').disabled)el('play').textContent=arcade?'Iniciar Arcade':el('mode').value==='remote'&&el('lobby').dataset.invite?'Abrir convite':'Jogar';
+ if(!el('play').disabled)el('play').textContent=arcade?'Iniciar Arcade':survival?'Iniciar sobrevivência':el('mode').value==='remote'&&el('lobby').dataset.invite?'Abrir convite':'Jogar';
  document.querySelectorAll('.pick').forEach(b=>{
   const id=b.dataset.slot===undefined?arena:selected[Number(b.dataset.slot)];
   b.setAttribute('aria-pressed',String(b.dataset.id===id));
@@ -189,6 +193,7 @@ function overlay(title,button,cb,{detail='',kind='',knockout=false}={}){
 function resetRound(){
  Object.assign(P,mk(440,1,false));
  Object.assign(D,mk(840,-1,true));
+ if(survivalRun){P.hp=survivalRun.hp;P.energy=survivalRun.energy}
  positionTrainingFighters();
  sparks=[];ai={};cpuTime=0;seconds=roundLimit;
  clearInputs();
@@ -212,19 +217,20 @@ function start(){
  el('controlNotice').hidden=true;
  el('connectionNotice').hidden=mode!=='remote';
  if(mode==='remote')el('connectionNotice').textContent='Online · Conectado';
- match.score=[0,0];match.round=1;
+ match.score=[0,0];match.round=survivalRun?survivalRun.fight.number:1;
  resetRematch();
  for(const [i,id] of selected.entries()){
   el(i?'rightFace':'leftFace').src='assets/fighters/'+id+'-face.webp';
  }
  el('leftName').textContent='P1 · '+fighters[selected[0]];
  const opponent=arcadeRun?.index===arcadeRoute.length-1?'CHEFÃO':
-  mode==='cpu'||mode==='arcade'?'CPU':mode==='train'?'TREINO':'P2';
+  mode==='cpu'||mode==='arcade'||mode==='survival'?'CPU':mode==='train'?'TREINO':'P2';
  el('rightName').textContent=opponent+' · '+fighters[selected[1]];
  el('help').textContent=mode==='local'
   ?'P1: A/D mover · W pular · X abaixar · S defender · J/K golpes · I carga · U especial | P2: setas, Shift direito abaixar · N/M golpes · ponto carga · vírgula especial'
   :'A/D ou setas · W pular · X abaixar · S defender · J/K golpes · I carga · U especial'+(mode==='train'&&!trainingExercise?' · B alterna a guarda':'');
  renderArcadeHud();
+ renderSurvivalHud();
  resetRound();
  render(0);
  tone(600);
@@ -257,6 +263,11 @@ function menu(){
   arena=arcadeRun.home.arena;
   arcadeRun=null;
  }
+ if(survivalRun){
+  selected=survivalRun.home.lineup;
+  arena=survivalRun.home.arena;
+  survivalRun=null;
+ }
  disconnect(true);restoreOnlineSelection();guest=false;phase='menu';
  el('match').hidden=true;el('lobby').hidden=false;
  clearInputs();choose();el('play').focus();
@@ -282,6 +293,9 @@ el('play').onclick=()=>{
  if(mode==='arcade'){
   arcadeRun=createArcadeRun(selected,arena,window.arcadeOnline?.activeToken());
   startArcadeFight();
+ }else if(mode==='survival'){
+  survivalRun=createSurvivalRun(selected,arena);
+  startSurvivalFight();
  }else start();
 };
 addEventListener('blur',()=>{
@@ -291,8 +305,9 @@ addEventListener('blur',()=>{
 function computer(dt){
  cpuTime-=dt;
  if(cpuTime>0)return ai;
- if(arcadeRun){
-  const decision=arcadeCpuInput(D,P,arcadeRun.fights[arcadeRun.index]);
+ if(arcadeRun||survivalRun){
+  const stage=arcadeRun?arcadeRun.fights[arcadeRun.index]:arcadeRoute[Math.min(arcadeRoute.length-1,survivalRun.wins)];
+  const decision=arcadeCpuInput(D,P,stage);
   cpuTime=decision.delay;
   ai=decision.controls;
   return ai;
@@ -300,6 +315,10 @@ function computer(dt){
  cpuTime=.12+Math.random()*.19;const gap=P.x-D.x,dist=Math.abs(gap);ai={};if(D.energy<100&&dist>250&&Math.random()<.6){ai.charge=true}else if(dist>133){ai[gap>0?'right':'left']=true}else{const roll=Math.random();if(roll<.32)ai.block=true;else if(roll<.67)ai.punch=true;else if(roll<.91)ai.kick=true;else if(!D.cool)ai.special=true;else ai.jump=true}return ai}
 const standardRows=['defesa','andar','pulo','soco','chute','dano','queda','especial'];
 function drawPlayer(ctx,f,id,mirror=false){
+ if(f.statusTime>0&&f.hp>0&&(f.statusKind===BED_TRAPPED||f.statusKind===BED_SLEEPING)){
+  drawBedCondition(ctx,f,id);
+  return;
+ }
  if(f.statusTime>0&&f.statusKind===1&&f.hp>0&&f.anim!=='queda'){
   drawStunned(ctx,f,id);
   return;
@@ -382,8 +401,8 @@ function render(dt){
  clock.classList.toggle('time-low',mode!=='train'&&seconds<=10);
 }
 function renderMatchHud(){
- el('roundLabel').textContent=mode==='train'?'Treino':'ROUND '+match.round;
- el('roundScore').textContent=mode==='train'?'':match.score.join(' × ');
+ el('roundLabel').textContent=mode==='train'?'Treino':survivalRun?'LUTA '+match.round:'ROUND '+match.round;
+ el('roundScore').textContent=mode==='train'||survivalRun?'':match.score.join(' × ');
 }
 function roundWinner(){
  if(P.hp===D.hp)return -1;
@@ -396,6 +415,7 @@ function endRound(reason){
   if(winner===0&&reason==='ko'&&P.hp===100)arcadeRun.stats.perfect=true;
  }
  if(winner>=0)match.score[winner]++;
+ if(survivalRun)finishSurvivalRound(winner);
  match.verdict={winner,reason};
  match.stage='between';
  match.remaining=2.2;
@@ -453,17 +473,18 @@ function arcadeResult(winner){
 function showRoundOverlay(){
  if(match.stage==='countdown'){
   const count=Math.ceil(match.remaining-.45);
-  const title=count>0?'Round '+match.round+' · '+count:'LUTEM!';
+  const title=count>0?(survivalRun?'Luta ':'Round ')+match.round+' · '+count:'LUTEM!';
   if(el('message').hidden||el('msg').textContent!==title)overlay(title,'',null,{kind:'countdown'});
  }else if(match.stage==='between'&&match.verdict){
   const {winner,reason}=match.verdict;
   overlay(resultTitle(winner),'',null,{
-   detail:(reason==='time'?'Tempo esgotado · ':'')+match.score.join(' × '),
+   detail:(reason==='time'?'Tempo esgotado · ':'')+(survivalRun?survivalRun.wins+' vitórias':match.score.join(' × ')),
    knockout:reason==='ko',
   });
  }else if(match.stage==='result'){
   const winner=match.score[0]===match.score[1]?-1:Number(match.score[1]>match.score[0]);
-  if(arcadeRun)arcadeResult(winner);
+  if(survivalRun)survivalResult();
+  else if(arcadeRun)arcadeResult(winner);
   else overlay(resultTitle(winner),'Revanche',mode==='remote'?requestRematch:start,{detail:'Resultado · '+match.score.join(' × ')});
  }else{
   el('message').hidden=true;
@@ -477,7 +498,7 @@ function advanceSequence(dt){
   }
   showRoundOverlay();
  }else if(!match.remaining){
-  if(match.round===3||match.score.some(value=>value===2)){
+  if(survivalRun||match.round===3||match.score.some(value=>value===2)){
    match.stage='result';
    phase='end';
    const winner=match.score[0]===match.score[1]?-1:Number(match.score[1]>match.score[0]);
@@ -492,14 +513,16 @@ function tickCombat(dt,elapsed){
  const previous=P.hp+D.hp;
  const recordStrike=trainingExercise?recordTrainingStrike:undefined;
  update(P,D,{...input[0],...taps[0]},dt,recordStrike);
- update(D,P,mode==='cpu'||mode==='arcade'?computer(dt):mode==='train'?trainingOpponent(dt):{...input[1],...taps[1]},dt,recordStrike);
+ update(D,P,mode==='cpu'||mode==='arcade'||mode==='survival'?computer(dt):mode==='train'?trainingOpponent(dt):{...input[1],...taps[1]},dt,recordStrike);
  if(P.hp+D.hp<previous)tone(140);
  const distance=Math.abs(P.x-D.x);
- if(distance<78&&!jumping(P)&&!jumping(D)){
+ if(distance<78&&!jumping(P)&&!jumping(D)&&!bikePassing(P,selected[0])&&!bikePassing(D,selected[1])){
   const sign=P.x<=D.x?-1:1;
-  const correction=(78-distance)/2;
-  P.x=Math.max(75,Math.min(W-75,P.x+correction*sign));
-  D.x=Math.max(75,Math.min(W-75,D.x-correction*sign));
+  const correction=78-distance;
+  const bedBound=f=>f.statusTime>0&&(f.statusKind===BED_TRAPPED||f.statusKind===BED_SLEEPING);
+  const boundP=bedBound(P),boundD=bedBound(D);
+  if(!boundP)P.x=Math.max(75,Math.min(W-75,P.x+correction*sign*(boundD?1:.5)));
+  if(!boundD)D.x=Math.max(75,Math.min(W-75,D.x-correction*sign*(boundP?1:.5)));
  }
  if(mode==='train'){
   if(trainingExercise&&P.hp<=0)resetRound();

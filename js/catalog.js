@@ -1,4 +1,4 @@
-const fighters={"palmeiras": "Bruno TALARICO", "celular": "Cristoba", "camiseta": "Maranbrom", "faixa": "Abio Coquinha", "shorts": "Babosta", "oculos": "AllAbacate", "vinho": "Dani Molezinha", "plataforma": "Larissa EL Pichula", "opeth": "Luiza Cuiabano", "boxe": "J\u00fanior Che Guevara"};const stages={
+const fighters={"palmeiras": "Bruno TALARICO", "celular": "Cristoba", "camiseta": "Maranbrom", "faixa": "Abio Coquinha", "shorts": "Babosta", "oculos": "AllAbacate", "vinho": "Dani Molezinha", "plataforma": "Larissa EL Pichula", "opeth": "Luiza Cuiabano", "boxe": "Júnior Che Guevara"};const stages={
  terminal:'Terminal Pimentas',
  ponto:'CRT',
  sagres:'Sagres',

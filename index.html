@@ -10,6 +10,7 @@
    <select id="mode">
     <option value="cpu">Solo · Contra a máquina</option>
     <option value="arcade">Arcade · Campanha</option>
+    <option value="survival">Sobrevivência</option>
     <option value="local">Duelo local</option>
     <option value="train">Treino livre</option>
     <option value="remote">Duelo · Pela internet</option>
@@ -34,11 +35,18 @@
    <ol id="arcadeRoute"></ol>
    <p id="arcadeLobbyName" class="arcade-profile-status"></p>
   </aside>
+  <aside id="survivalInfo" hidden aria-labelledby="survivalHeading">
+   <h2 id="survivalHeading">Sobrevivência</h2>
+   <p>Derrote adversários em sequência. Entre lutas, mantenha o especial e recupere até 12 pontos de vida.</p>
+   <div class="survival-record"><span>Seu recorde com o lutador</span><strong id="survivalBest">0 vitórias</strong></div>
+   <div class="survival-record"><span>Melhor sequência local</span><strong id="survivalLeader">Nenhum recorde registrado</strong></div>
+  </aside>
  </div>
  <h2 id="arenaTitle"></h2>
  <div id="arenas"></div>
 </section>
 <section id="match" hidden><div id="arcadeHud" hidden><span id="arcadeStep"></span><span id="arcadeArena"></span><div id="arcadeTrack" aria-hidden="true"></div></div>
+<div id="survivalHud" hidden><span id="survivalFight"></span><span id="survivalWins"></span></div>
 <div id="trainingGuide" hidden>
  <strong id="trainingGuideTitle"></strong>
  <span id="trainingGuideProgress" role="status"></span>
@@ -229,4 +237,4 @@
   <p id="profileNotice" role="status" hidden></p>
  </div>
 </dialog>
-</main><script src="js/sprites.js"></script><script src="js/catalog.js"></script><script src="js/arcade.js"></script><script src="js/arcade-records.js"></script><script src="shared/arcade-ranking.js"></script><script src="js/arcade-online.js"></script><script src="js/combat.js"></script><script src="js/effects.js"></script><script src="js/preferences.js"></script><script src="js/game.js"></script><script src="js/training.js"></script><script src="js/replay.js"></script><script src="js/display.js"></script><script src="js/pad-layouts.js"></script><script src="js/gamepad.js"></script><script src="js/pad-calibration.js"></script><script src="js/relay.js"></script><script src="js/online.js"></script></body></html>
+</main><script src="js/sprites.js"></script><script src="js/catalog.js"></script><script src="js/arcade.js"></script><script src="js/arcade-records.js"></script><script src="shared/arcade-ranking.js"></script><script src="js/arcade-online.js"></script><script src="js/combat.js"></script><script src="js/effects.js"></script><script src="js/preferences.js"></script><script src="js/survival.js"></script><script src="js/game.js"></script><script src="js/training.js"></script><script src="js/replay.js"></script><script src="js/display.js"></script><script src="js/pad-layouts.js"></script><script src="js/gamepad.js"></script><script src="js/pad-calibration.js"></script><script src="js/relay.js"></script><script src="js/online.js"></script></body></html>

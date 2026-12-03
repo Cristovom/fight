@@ -1,4 +1,4 @@
-# Pimentas Fight v22
+# Pimentas Fight v23
 
 Extraia o ZIP em uma pasta limpa. Na Vercel, use a pasta que contém `index.html` como raiz do projeto. O jogo é estático e não precisa de etapa de build.
 
@@ -7,7 +7,7 @@ Extraia o ZIP em uma pasta limpa. Na Vercel, use a pasta que contém `index.html
 | Caminho | Conteúdo |
 |---|---|
 | `index.html` | Tela de entrada, seleção, partida e configurações |
-| `js/` | Combate, efeitos, rounds, Arcade, controles, preferências e salas online |
+| `js/` | Combate, efeitos, rounds, Arcade, Sobrevivência, controles, preferências e salas online |
 | `css/` | Estilos da interface |
 | `assets/arenas/` | Seis arenas e a arte de prévia |
 | `assets/fighters/` | Retratos, sprites dos lutadores e animações por quadro do Bruno |
@@ -29,6 +29,12 @@ Conecte o controle por USB ou Bluetooth e pressione qualquer botão na abertura.
 
 Acertar um soco dá 4 pontos de carga e acertar um chute dá 6. Golpes bloqueados, esquivados ou fora de alcance não carregam a barra. A carga fica limitada a 100, e o botão **Carregar** continua disponível.
 
+### Especiais atualizados
+
+- **AllAbacate** — tira a bicicleta das costas, monta, avança e atropela o rival, depois cai da bicicleta. O golpe causa 19 pontos de dano quando acerta.
+- **Larissa EL Pichula** — aumenta a cabeça e avança para dar uma cabeçada, causando 19 pontos de dano quando acerta.
+- **Dani Molezinha** — derruba uma cama sobre o adversário, que fica preso e atordoado por 10 segundos. Ao acertar, Dani dorme em outra cama por 5 segundos e volta ao combate. As duas camas desaparecem no fim de seus respectivos efeitos. A defesa e a esquiva continuam disponíveis antes do impacto.
+
 ## Combo e treino
 
 Acerte um **soco** de perto e aperte **chute** durante a animação do soco. O jogo encaixa o chute no fim do movimento se o primeiro golpe acertar. Se o chute atingir o rival antes que ele se recupere do soco, aparece **2 GOLPES**. Os golpes usam o dano e a carga de especial normais.
@@ -47,7 +53,7 @@ Em **Configurações → Tela**, o botão **Tela cheia** ocupa a tela quando o n
 
 ## Modo Arcade
 
-Escolha **Arcade · Campanha**, selecione seu lutador e inicie a sequência de cinco lutas contra a CPU. Cada campanha sorteia cinco das seis arenas, sem repetição, inclusive para a final. Repetir uma luta mantém a arena daquela etapa. A CPU reage mais rápido nas últimas lutas. O chefão provisório é Júnior. Se você jogar com ele, o chefão será Bruno. A escolha do chefão fica em `arcadeBoss()` em `js/arcade.js` para receber personagens exclusivos do Arcade quando suas artes estiverem prontas.
+Escolha **Arcade · Campanha**, selecione seu lutador e inicie a sequência de cinco lutas contra a CPU. Cada campanha sorteia cinco das seis arenas, sem repetição, inclusive para a final. Repetir uma luta mantém a arena daquela etapa. A CPU reage mais rápido nas últimas lutas. O chefão provisório é Júnior Che Guevara. Se você jogar com ele, o chefão será Bruno TALARICO. A escolha do chefão fica em `arcadeBoss()` em `js/arcade.js` para receber personagens exclusivos do Arcade quando suas artes estiverem prontas.
 
 Vença a luta para avançar. Empates e derrotas permitem repetir a mesma etapa. A campanha é da sessão atual e termina ao sair para a seleção. Depois de vencer o chefão, a tela de conclusão mostra o tempo em combate, o recorde e os desafios conquistados nessa campanha.
 
@@ -67,15 +73,23 @@ O ranking serve para partidas casuais e recebe os tempos medidos pelo navegador.
 
 O jogo e os recordes locais funcionam sem configurar o banco. As salas do duelo online são independentes do ranking.
 
+## Modo Sobrevivência
+
+Escolha **Sobrevivência**, um lutador e a arena inicial. Enfrente a CPU em lutas de um round de 60 segundos, com dificuldade progressiva até o nível máximo. A fila de adversários é sorteada sem repetir lutadores até a fila esgotar. A arena seguinte também é sorteada, evitando repetir a anterior.
+
+Vença por nocaute ou termine o round com mais vida. Entre vitórias, conserve a carga do especial e a vida restante, recuperando 12 pontos de vida até o máximo de 100. O adversário começa cada luta com a vida cheia. Uma derrota ou empate encerra a sequência.
+
+O número de vitórias consecutivas e o recorde por lutador são mostrados durante as lutas e na seleção. O recorde é salvo no navegador a cada vitória, inclusive se você sair antes de completar a sequência.
+
 ## Replay
 
-A última luta concluída no Solo, Duelo local ou Arcade fica salva neste navegador. Use **Rever luta** na tela do resultado ou **Replay** no menu da seleção. A próxima luta concluída nesses modos substitui a gravação anterior.
+A última luta concluída no Solo, Duelo local, Arcade ou Sobrevivência fica salva neste navegador. Use **Rever luta** na tela do resultado ou **Replay** no menu da seleção. A próxima luta concluída nesses modos substitui a gravação anterior.
 
 O replay abre em uma janela que usa quase toda a tela e mantém a arena no formato original. A gravação reúne os rounds da luta e pula as pausas e as contagens de início. Use **Reproduzir**, a barra de posição e o seletor de velocidade para rever os golpes. A reprodução acompanha a preferência de efeitos visuais. Com o controle, esquerda e direita na barra pulam em passos de dois segundos e ○ fecha o painel.
 
 ## Partidas e salas
 
-O treino continua livre. Os outros modos usam até três rounds de 60 segundos. A série termina ao chegar a duas vitórias ou após o terceiro round. Em caso de tempo esgotado, vence quem tiver mais vida. Rounds empatados não dão ponto.
+O treino continua livre e a Sobrevivência usa um round por adversário. Os demais modos usam até três rounds de 60 segundos. A série termina ao chegar a duas vitórias ou após o terceiro round. Em caso de tempo esgotado, vence quem tiver mais vida. Rounds empatados não dão ponto.
 
 ## Duelo online
 
@@ -86,4 +100,4 @@ O treino continua livre. Os outros modos usam até três rounds de 60 segundos. 
 
 O jogo informa quando a luta está sincronizando ou quando a conexão fica instável. Para sair durante a luta usando o controle, abra as configurações com Start e selecione **Sair da sala**. O anfitrião pode receber outro convidado se alguém sair antes de começar.
 
-As versões v14 a v22 usam o mesmo protocolo de duelo online. A carga por acerto exige que o anfitrião use a v19 ou posterior. O combo exige que o anfitrião use a v21 ou posterior. O jogo precisa estar hospedado em HTTPS. A sala usa o servidor público EMQX pelo endpoint `wss://broker.emqx.io:8084/mqtt`. Se a rede bloquear esse endereço, os modos locais seguem disponíveis.
+As versões v14 a v23 usam o mesmo protocolo de duelo online. A carga por acerto exige que o anfitrião use a v19 ou posterior. O combo exige que o anfitrião use a v21 ou posterior. Para visualizar e executar corretamente os três novos especiais, ambos devem usar a v23 ou posterior. O jogo precisa estar hospedado em HTTPS. A sala usa o servidor público EMQX pelo endpoint `wss://broker.emqx.io:8084/mqtt`. Se a rede bloquear esse endereço, os modos locais seguem disponíveis.

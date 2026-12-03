@@ -1,6 +1,9 @@
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 const W=1280,GY=655,FPS={especial:2.5,queda:5,andar:12,soco:16,chute:14,pulo:11,dano:12,defesa:16};
 const STUN_DURATION=5;
+const BED_STUN_DURATION=10;
+const BED_SLEEP_DURATION=5;
+const BED_TRAPPED=3, BED_SLEEPING=4;
 const PUNCH_LINK_TIME=6/FPS.soco;
 const ACT={
  especial:{f:[2],reach:1280,dmg:19},
@@ -10,7 +13,7 @@ const ACT={
 const keys={},press={};let guardDummy=false,sparks=[];
 function load(){const ps=[];for(const k in A){if(k==='bg'){const i=new Image();i.src=A.bg;A.bgi=i;ps.push(i.decode());continue}
  A[k].forEach(f=>{f.img=new Image();f.img.src=f.s;ps.push(f.img.decode())})}return Promise.all(ps)}
-const mk=(x,dir,dummy)=>({x,dir,anim:'idle',t:0,hp:100,hit:false,dummy,rel:false,vx:0,kb:0,kbd:1,statusTime:0,statusKind:0,energy:0,cool:0,ko:0,punchLanded:false,kickQueued:false,comboKick:false});
+const mk=(x,dir,dummy)=>({x,dir,anim:'idle',t:0,hp:100,hit:false,dummy,rel:false,vx:0,kb:0,kbd:1,statusTime:0,statusKind:0,energy:0,cool:0,ko:0,punchLanded:false,kickQueued:false,comboKick:false,specialOrigin:x,specialTarget:x});
 const P=mk(420,1,false),D=mk(860,-1,true);
 const set=(f,a)=>{
  f.anim=a;f.t=0;f.hit=false;f.rel=false;
@@ -19,9 +22,29 @@ const set=(f,a)=>{
 const idx=f=>Math.floor(f.t*(FPS[f.anim]||1));
 const free=f=>f.anim==='idle'||f.anim==='andar'||f.anim==='defesa'||f.anim==='carga'||f.anim==='agachado';
 const jumping=f=>f.anim==='pulo'&&idx(f)>=2&&idx(f)<=6;
+function beginSpecial(f,o){
+ set(f,'especial');f.cool=3;f.energy=0;
+ f.specialOrigin=f.x;f.specialTarget=o.x;
+}
+function specialMovement(f,id){
+ if(id!=='oculos'&&id!=='plataforma')return;
+ const bike=id==='oculos', direction=f.dir, origin=f.specialOrigin, target=f.specialTarget;
+ const approach=origin+direction*Math.max(0,(target-origin)*direction-(bike?95:150));
+ const progress=Math.max(0,Math.min(1,(f.t-(bike ? .34 : .22))/(bike ? .46 : .58)));
+ if(f.t<=.8)f.x=origin+(approach-origin)*progress;
+ else{
+  const destination=bike?target+direction*110:approach-direction*36;
+  const recovery=Math.min(1,(f.t-.8)/(bike ? .4 : .6));
+  f.x=approach+(destination-approach)*recovery;
+ }
+}
+function bikePassing(f,id){
+ return id==='oculos'&&f.anim==='especial'&&f.t>=.72&&f.t<=1.25;
+}
 function update(f,o,inp,dt,onStrike){
- if(f.statusTime>0&&f.hp>0){f.statusTime=Math.max(0,f.statusTime-dt);if(!f.statusTime)set(f,'idle');return}
- f.t+=dt; f.cool=Math.max(0,(f.cool||0)-dt);
+ f.cool=Math.max(0,(f.cool||0)-dt);
+ if(f.statusTime>0&&f.hp>0){f.statusTime=Math.max(0,f.statusTime-dt);if(!f.statusTime){f.statusKind=0;set(f,'idle')}return}
+ f.t+=dt;
  if(f.ko>0){f.ko-=dt;if(f.ko<=0){f.hp=100;set(f,'idle');f.x=f.dummy?860:420}}
  if(free(f)&&f.ko<=0){
   if(Math.abs(o.x-f.x)>10)f.dir=o.x>f.x?1:-1;
@@ -34,14 +57,17 @@ function update(f,o,inp,dt,onStrike){
    if(inp.charge&&!inp.special){
     if(f.anim!=='carga')set(f,'carga');
     f.energy=Math.min(100,f.energy+40*dt);
-   }else if(inp.special&&f.energy>=100&&!f.cool){set(f,'especial');f.cool=3;f.energy=0}else if(inp.punch)set(f,'soco');else if(inp.kick)set(f,'chute');
+   }else if(inp.special&&f.energy>=100&&!f.cool){beginSpecial(f,o)}else if(inp.punch)set(f,'soco');else if(inp.kick)set(f,'chute');
    else if(inp.jump){set(f,'pulo');f.vx=mv*240}
    else if(inp.duck){if(f.anim!=='agachado')set(f,'agachado')}
    else if(mv){if(f.anim!=='andar')set(f,'andar');f.x+=mv*190*dt;f.back=mv!==f.dir}
    else if(f.anim!=='idle')set(f,'idle');
   }
  }else{
-  const a=f.anim,n=A[a]?A[a].length:4;
+  const a=f.anim;
+  const id=a==='especial'?selected[f===P?0:1]:null;
+  const n=id==='oculos'?5:A[a]?A[a].length:4;
+  if(id)specialMovement(f,id);
   if(a==='pulo'&&idx(f)>=2&&idx(f)<=6)f.x+=f.vx*dt;
   if(a==='dano'){f.x+=f.kbd*f.kb*dt;f.kb=Math.max(0,f.kb-700*dt)}
   if(a==='soco'&&inp.kick)f.kickQueued=true;
@@ -58,13 +84,20 @@ function update(f,o,inp,dt,onStrike){
 function strike(a,d,kind){
  if(d.anim==='queda')return;
  const attack=ACT[kind];
+ const specialId=kind==='especial'?selected[a===P?0:1]:null;
+ const reach=specialId==='oculos'?180:specialId==='plataforma'?245:attack.reach;
  const distance=(d.x-a.x)*a.dir;
- if(distance<-30||distance>attack.reach)return;
+ if(distance<-30||distance>reach)return;
  a.hit=true;
  if(jumping(d)){sparks.push({x:d.x,y:GY-60,t:0,txt:'ESQUIVOU',c:'#ffd84a'});return}
  const blocked=d.anim==='defesa'&&!d.rel&&idx(d)>=3;
  if(blocked){d.hp=Math.max(0,d.hp-1);d.x+=a.dir*16;sparks.push({x:d.x,y:GY-190,t:0,txt:'BLOQUEOU',c:'#6cc4ff'});return 'blocked'}
- if(kind==='especial'){const id=selected[a===P?0:1];if(id==='camiseta'||id==='vinho'){set(d,'dano');d.statusTime=STUN_DURATION;d.statusKind=id==='vinho'?2:1;return 'hit'}}
+ if(specialId==='camiseta'){set(d,'dano');d.statusTime=STUN_DURATION;d.statusKind=1;return 'hit'}
+ if(specialId==='vinho'){
+  set(d,'dano');d.statusTime=BED_STUN_DURATION;d.statusKind=BED_TRAPPED;
+  set(a,'idle');a.statusTime=BED_SLEEP_DURATION;a.statusKind=BED_SLEEPING;
+  return 'hit';
+ }
  const combo=kind==='chute'&&a.comboKick&&d.anim==='dano'&&!d.statusTime;
  d.hp=Math.max(0,d.hp-attack.dmg);
  if(attack.energyGain)a.energy=Math.min(100,a.energy+attack.energyGain);

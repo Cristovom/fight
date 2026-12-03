@@ -4,8 +4,9 @@ async function loadSpecialArt(){
  const stuns=Object.keys(fighters).flatMap(id=>[0,1,2].map(frame=>id+'-stun'+frame));
  const charges=Object.keys(fighters).map(id=>id+'-charge');
  const poses=Object.keys(fighters).filter(id=>id!=='boxe').flatMap(id=>[0,1,2].map(n=>id+'-sp'+n));
- const props='train bike beer cola bread waiter0 waiter1 waiter2 lula0 lula1'.split(' ');
- await Promise.all([...charges,...poses,...props,...stuns].map(async id=>{
+ const newPoses=['oculos-back-bike','oculos-bike0','oculos-bike1','oculos-bike2','plataforma-head0','plataforma-head1','plataforma-head2','vinho-summon','vinho-sleep'];
+ const props='train beer cola bread waiter0 waiter1 waiter2 lula0 lula1 vinho-bed'.split(' ');
+ await Promise.all([...charges,...poses,...newPoses,...props,...stuns].map(async id=>{
   const img=new Image();
   const folder=props.includes(id)?'effects':'fighters';
   img.src='assets/'+folder+'/'+id+'.webp';
@@ -55,9 +56,32 @@ function drawCharge(ctx,f,id){
 }
 function paint(ctx,id,x,y,height,dir=1,angle=0){const im=art[id];if(!im)return;const w=im.width*height/im.height;ctx.save();ctx.translate(x,y);ctx.scale(dir,1);ctx.rotate(angle);ctx.drawImage(im,-w/2,-height,w,height);ctx.restore()}
 function drawSignature(ctx,f,id){
+ if(id==='oculos'){
+  if(f.t<.17){paint(ctx,'oculos-back-bike',f.x,GY,315,f.dir);return true}
+  const frame=f.t<.34?0:f.t<1.2?1:2;
+  paint(ctx,'oculos-bike'+frame,f.x,GY,[305,260,150][frame],f.dir);
+  return true;
+ }
+ if(id==='plataforma'){
+  const frame=f.t<.42?0:f.t<.98?1:2;
+  paint(ctx,'plataforma-head'+frame,f.x+(frame===1?f.dir*35:0),GY,[315,350,278][frame],f.dir);
+  return true;
+ }
+ if(id==='vinho'){
+  paint(ctx,'vinho-summon',f.x,GY,300,f.dir);
+  return true;
+ }
  if(id==='boxe'){paint(ctx,'boxe-charge',f.x,GY,260,f.dir);return true}
- if(!art[id+'-sp0'])return false;const t=Math.min(1,f.t/1.6),step=t<.26?0:t<.64?1:2;const hop=id==='palmeiras'&&!reducedVisuals?Math.sin(t*Math.PI):0;let height=280;if(id==='shorts'&&step<2||id==='palmeiras')height=step===1?205:220;if(id==='oculos'&&step===1)height=320;paint(ctx,id+'-sp'+step,f.x-hop*90*f.dir,GY-hop*145,height,f.dir);return true}
+ if(!art[id+'-sp0'])return false;const t=Math.min(1,f.t/1.6),step=t<.26?0:t<.64?1:2;const hop=id==='palmeiras'&&!reducedVisuals?Math.sin(t*Math.PI):0;let height=280;if(id==='shorts'&&step<2||id==='palmeiras')height=step===1?205:220;paint(ctx,id+'-sp'+step,f.x-hop*90*f.dir,GY-hop*145,height,f.dir);return true}
 const stunFrames=[0,1,2,1];
+function drawBedCondition(ctx,f,id){
+ if(f.statusKind===BED_SLEEPING){
+  paint(ctx,'vinho-sleep',f.x,GY,170,f.dir);
+ }else{
+  paint(ctx,id+'-stun0',f.x-f.dir*115,GY-34,235,f.dir,Math.PI/2);
+  paint(ctx,'vinho-bed',f.x,GY,158,f.dir);
+ }
+}
 function drawStunned(ctx,f,id){
  if(reducedVisuals){
   paint(ctx,id+'-stun0',f.x,GY,285,f.dir);
@@ -71,6 +95,11 @@ function drawStunned(ctx,f,id){
 
 function drawCondition(ctx,f){
  if(f.statusTime<=0||f.hp<=0)return;
+ if(f.statusKind===BED_TRAPPED||f.statusKind===BED_SLEEPING){
+  const label=f.statusKind===BED_TRAPPED?'ATORDOADO':'DORMINDO';
+  drawFightCue(ctx,label+' '+Math.ceil(f.statusTime)+' s',f.x,GY-200);
+  return;
+ }
  if(reducedVisuals){
   const label=f.statusKind===2?'SONO':'ATORDOADO';
   drawFightCue(ctx,label+' '+Math.ceil(f.statusTime),f.x,GY-312);
@@ -111,6 +140,12 @@ function passThrough(progress,impact,entry,exit){
 function drawEffects(ctx,f,d,id){
  drawCondition(ctx,f);
  if(f.anim!=='especial')return;
+ if(id==='vinho'){
+  const progress=Math.max(0,Math.min(1,(f.t-.16)/.64));
+  if(progress>0&&f.t<.86)paint(ctx,'vinho-bed',d.x,GY-520*(1-progress)**2,158,f.dir);
+  if(reducedVisuals)drawFightCue(ctx,'ESPECIAL',f.x,GY-340);
+  return;
+ }
  if(reducedVisuals){
   drawFightCue(ctx,'ESPECIAL',f.x,GY-340);
   return;
@@ -135,21 +170,6 @@ function drawEffects(ctx,f,d,id){
   const exit=dir===1?W+halfWidth:-halfWidth;
   const impact=d.x-dir*halfWidth*.86;
   paint(ctx,'train',passThrough(t,impact,entry,exit),GY-4,height,dir);
- }
- if(id==='oculos'){
-  const height=188;
-  const halfWidth=art.bike.width*height/art.bike.height*.5;
-  const entry=Math.min(W+halfWidth,Math.max(-halfWidth,f.x-dir*halfWidth));
-  const exit=dir===1?W+halfWidth:-halfWidth;
-  for(let n=0;n<5;n++){
-   const progress=(t-.19-n*.072)/.62;
-   if(progress<=0||progress>=1)continue;
-   ctx.save();
-   ctx.globalAlpha=Math.min(1,progress*9,(1-progress)*12,(1-t)*14);
-   const bikeX=passThrough(progress,d.x-dir*halfWidth*.85,entry,exit);
-   paint(ctx,'bike',bikeX,GY-3,height,dir,Math.sin(progress*Math.PI)*-.1);
-   ctx.restore();
-  }
  }
  if((id==='celular'||id==='faixa')&&flight>0&&flight<1)
   paint(ctx,id==='celular'?'bread':'cola',x,GY-145-105*Math.sin(flight*Math.PI),id==='celular'?80:108,dir,flight*.65);

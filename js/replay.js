@@ -1,5 +1,5 @@
 const replayKey='pimentas-fight.replay.v1';
-const replayModes={cpu:'Solo',local:'Duelo local',arcade:'Arcade'};
+const replayModes={cpu:'Solo',local:'Duelo local',arcade:'Arcade',survival:'Sobrevivência'};
 const replayAnimations=['idle','andar','defesa','carga','agachado','especial','soco','chute','pulo','dano','queda'];
 const replayInterval=1000/24;
 const maxReplayFrames=5500;
@@ -37,7 +37,7 @@ function readReplay(){
 function syncReplayButton(){
  const unavailable=!lastReplay||el('play').disabled;
  el('lastReplayBtn').disabled=unavailable;
- el('lastReplayBtn').title=unavailable?'Conclua uma luta no Solo, Duelo local ou Arcade.':'';
+ el('lastReplayBtn').title=unavailable?'Conclua uma luta no Solo, Duelo local, Arcade ou Sobrevivência.':'';
 }
 function beginReplayCapture(){
  recording=Object.hasOwn(replayModes,mode)?{
@@ -93,7 +93,7 @@ function renderReplay(){
  if(index!==playback.frame){
   drawArena(replayContext,lastReplay.arena,lastReplay.lineup,expandFighter(left),expandFighter(right),
    impacts.map(([x,y,t,txt,c])=>({x,y,t,txt,c})));
-  textIfChanged(el('replayRound'),'Round '+round+' · '+String(time).padStart(2,'0')+' s');
+  textIfChanged(el('replayRound'),(lastReplay.mode==='survival'?'Luta ':'Round ')+round+' · '+String(time).padStart(2,'0')+' s');
   textIfChanged(el('replayScore'),win1+' × '+win2);
   textIfChanged(el('replayHp1'),'Vida '+Math.ceil(left[4]));
   textIfChanged(el('replayHp2'),'Vida '+Math.ceil(right[4]));
@@ -123,10 +123,12 @@ function stepReplay(now){
 function openReplay(){
  if(!lastReplay||el('play').disabled||replayDialog.open)return;
  const [left,right]=lastReplay.lineup.map(id=>fighters[id]);
- el('replayMeta').textContent=replayModes[lastReplay.mode]+' · '+stages[lastReplay.arena]+' · '+lastReplay.result;
+ const finalFrame=lastReplay.frames.at(-1);
+ const result=finalFrame[5]===finalFrame[6]?'Empate':(finalFrame[5]>finalFrame[6]?left:right)+' venceu';
+ el('replayMeta').textContent=replayModes[lastReplay.mode]+' · '+stages[lastReplay.arena]+' · '+result;
  el('replayP1').textContent=left;
  el('replayP2').textContent=right;
- const duration=lastReplay.frames.at(-1)[0];
+ const duration=finalFrame[0];
  playback={position:0,duration,running:false,frame:-1,lastTime:null};
  el('replayRate').value='1';
  replayTimeline.max=duration;
