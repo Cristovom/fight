@@ -1,4 +1,4 @@
-const fighters={"palmeiras": "Bruno", "celular": "Cris", "camiseta": "Marangon", "faixa": "Abio", "shorts": "Babosa", "oculos": "Allan Abacate", "vinho": "Dani Molezinha", "plataforma": "Larissa", "opeth": "Luiza", "boxe": "J\u00fanior"};const stages={
+const fighters={"palmeiras": "Bruno TALARICO", "celular": "Cris", "camiseta": "Marangon", "faixa": "Abio", "shorts": "Babosa", "oculos": "Allan Abacate", "vinho": "Dani Molezinha", "plataforma": "Larissa", "opeth": "Luiza", "boxe": "J\u00fanior"};const stages={
  terminal:'Terminal Pimentas',
  ponto:'CRT',
  sagres:'Sagres',
