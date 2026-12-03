@@ -3,7 +3,7 @@ const W=1280,GY=655,FPS={especial:2.5,queda:5,andar:12,soco:16,chute:14,pulo:11,
 const STUN_DURATION=5;
 const BED_STUN_DURATION=10;
 const BED_SLEEP_DURATION=5;
-const BED_TRAPPED=3, BED_SLEEPING=4;
+const BED_TRAPPED=3, BED_SLEEPING=4, BED_APPROACH=5, BED_LEAVING=6;
 const PUNCH_LINK_TIME=6/FPS.soco;
 const ACT={
  especial:{f:[2],reach:1280,dmg:19},
@@ -41,9 +41,53 @@ function specialMovement(f,id){
 function bikePassing(f,id){
  return id==='oculos'&&f.anim==='especial'&&f.t>=.72&&f.t<=1.25;
 }
+function hasBedStatus(f,kind){
+ return f.hp>0&&f.statusTime>0&&f.statusKind===kind;
+}
+function bedTransition(f){
+ return hasBedStatus(f,BED_APPROACH)||hasBedStatus(f,BED_LEAVING);
+}
+function clearStatus(f){
+ f.statusTime=0;f.statusKind=0;set(f,'idle');
+}
+function advanceBedSequence(f,o,dt){
+ if(f.statusKind===BED_SLEEPING){
+  f.statusTime=Math.max(0,f.statusTime-dt);
+  if(f.statusTime>0)return;
+  if(!hasBedStatus(o,BED_TRAPPED)){clearStatus(f);return}
+  // Step off the same bed, choosing the side with enough room at the walls.
+  const preferred=f.x-f.dir*185;
+  f.specialTarget=preferred>=90&&preferred<=W-90?preferred:f.x+f.dir*185;
+  f.dir=f.specialTarget<f.x?1:-1;
+  set(f,'andar');f.back=true;
+  f.statusKind=BED_LEAVING;f.statusTime=.32;
+  return;
+ }
+ if(f.statusKind===BED_APPROACH&&!hasBedStatus(o,BED_TRAPPED)){
+  clearStatus(f);
+  return;
+ }
+ const approaching=f.statusKind===BED_APPROACH;
+ const target=approaching?o.x:f.specialTarget;
+ f.t+=dt;
+ f.x+=(target-f.x)*Math.min(1,dt/f.statusTime);
+ f.statusTime=Math.max(0,f.statusTime-dt);
+ if(f.statusTime>0)return;
+ if(approaching){
+  f.x=o.x;
+  set(f,'idle');f.statusKind=BED_SLEEPING;f.statusTime=BED_SLEEP_DURATION;
+ }else clearStatus(f);
+}
 function update(f,o,inp,dt,onStrike){
  f.cool=Math.max(0,(f.cool||0)-dt);
- if(f.statusTime>0&&f.hp>0){f.statusTime=Math.max(0,f.statusTime-dt);if(!f.statusTime){f.statusKind=0;set(f,'idle')}return}
+ if(f.statusTime>0&&f.hp>0){
+  if(bedTransition(f)||f.statusKind===BED_SLEEPING)advanceBedSequence(f,o,dt);
+  else{
+   f.statusTime=Math.max(0,f.statusTime-dt);
+   if(!f.statusTime)clearStatus(f);
+  }
+  return;
+ }
  f.t+=dt;
  if(f.ko>0){f.ko-=dt;if(f.ko<=0){f.hp=100;set(f,'idle');f.x=f.dummy?860:420}}
  if(free(f)&&f.ko<=0){
@@ -94,8 +138,9 @@ function strike(a,d,kind){
  if(blocked){d.hp=Math.max(0,d.hp-1);d.x+=a.dir*16;sparks.push({x:d.x,y:GY-190,t:0,txt:'BLOQUEOU',c:'#6cc4ff'});return 'blocked'}
  if(specialId==='camiseta'){set(d,'dano');d.statusTime=STUN_DURATION;d.statusKind=1;return 'hit'}
  if(specialId==='vinho'){
-  set(d,'dano');d.statusTime=BED_STUN_DURATION;d.statusKind=BED_TRAPPED;
-  set(a,'idle');a.statusTime=BED_SLEEP_DURATION;a.statusKind=BED_SLEEPING;
+  set(d,'dano');d.dir=-a.dir;d.statusTime=BED_STUN_DURATION;d.statusKind=BED_TRAPPED;
+  set(a,'andar');a.back=false;
+  a.statusKind=BED_APPROACH;a.statusTime=Math.max(.24,Math.abs(d.x-a.x)/620);
   return 'hit';
  }
  const combo=kind==='chute'&&a.comboKick&&d.anim==='dano'&&!d.statusTime;

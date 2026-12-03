@@ -1,4 +1,4 @@
-# Pimentas Fight v23
+# Pimentas Fight v24
 
 Extraia o ZIP em uma pasta limpa. Na Vercel, use a pasta que contém `index.html` como raiz do projeto. O jogo é estático e não precisa de etapa de build.
 
@@ -33,7 +33,7 @@ Acertar um soco dá 4 pontos de carga e acertar um chute dá 6. Golpes bloqueado
 
 - **AllAbacate** — tira a bicicleta das costas, monta, avança e atropela o rival, depois cai da bicicleta. O golpe causa 19 pontos de dano quando acerta.
 - **Larissa EL Pichula** — aumenta a cabeça e avança para dar uma cabeçada, causando 19 pontos de dano quando acerta.
-- **Dani Molezinha** — derruba uma cama sobre o adversário, que fica preso e atordoado por 10 segundos. Ao acertar, Dani dorme em outra cama por 5 segundos e volta ao combate. As duas camas desaparecem no fim de seus respectivos efeitos. A defesa e a esquiva continuam disponíveis antes do impacto.
+- **Dani Molezinha** — derruba uma cama sobre o adversário, que fica preso e atordoado por 10 segundos. Ao acertar, Dani corre até essa mesma cama, deita e dorme por 5 segundos. Depois se levanta, sai de cima da cama e volta ao combate. A cama permanece no local até terminar o atordoamento. A defesa e a esquiva continuam disponíveis antes do impacto.
 
 ## Combo e treino
 
@@ -100,4 +100,4 @@ O treino continua livre e a Sobrevivência usa um round por adversário. Os dema
 
 O jogo informa quando a luta está sincronizando ou quando a conexão fica instável. Para sair durante a luta usando o controle, abra as configurações com Start e selecione **Sair da sala**. O anfitrião pode receber outro convidado se alguém sair antes de começar.
 
-As versões v14 a v23 usam o mesmo protocolo de duelo online. A carga por acerto exige que o anfitrião use a v19 ou posterior. O combo exige que o anfitrião use a v21 ou posterior. Para visualizar e executar corretamente os três novos especiais, ambos devem usar a v23 ou posterior. O jogo precisa estar hospedado em HTTPS. A sala usa o servidor público EMQX pelo endpoint `wss://broker.emqx.io:8084/mqtt`. Se a rede bloquear esse endereço, os modos locais seguem disponíveis.
+As versões v14 a v24 usam o mesmo protocolo de duelo online. A carga por acerto exige que o anfitrião use a v19 ou posterior. O combo exige que o anfitrião use a v21 ou posterior. Para visualizar e executar corretamente o especial atualizado da Dani, ambos devem usar a v24 ou posterior. O jogo precisa estar hospedado em HTTPS. A sala usa o servidor público EMQX pelo endpoint `wss://broker.emqx.io:8084/mqtt`. Se a rede bloquear esse endereço, os modos locais seguem disponíveis.

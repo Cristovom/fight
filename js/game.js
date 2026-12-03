@@ -382,8 +382,12 @@ function updateHudMeter(id,value,special){
 }
 function drawArena(ctx,arenaId,lineup,left,right,impacts){
  ctx.drawImage(backgrounds[arenaId],0,0,W,720);
- drawPlayer(ctx,left,lineup[0]);
- drawPlayer(ctx,right,lineup[1],lineup[0]===lineup[1]);
+ if(shareBed(left,right))drawSharedBed(ctx,right,lineup[1]);
+ else if(shareBed(right,left))drawSharedBed(ctx,left,lineup[0]);
+ else{
+  drawPlayer(ctx,left,lineup[0]);
+  drawPlayer(ctx,right,lineup[1],lineup[0]===lineup[1]);
+ }
  drawEffects(ctx,left,right,lineup[0]);
  drawEffects(ctx,right,left,lineup[1]);
  for(const impact of reducedVisuals?impacts.slice(-1):impacts)drawImpact(ctx,impact);
@@ -516,7 +520,7 @@ function tickCombat(dt,elapsed){
  update(D,P,mode==='cpu'||mode==='arcade'||mode==='survival'?computer(dt):mode==='train'?trainingOpponent(dt):{...input[1],...taps[1]},dt,recordStrike);
  if(P.hp+D.hp<previous)tone(140);
  const distance=Math.abs(P.x-D.x);
- if(distance<78&&!jumping(P)&&!jumping(D)&&!bikePassing(P,selected[0])&&!bikePassing(D,selected[1])){
+ if(distance<78&&!jumping(P)&&!jumping(D)&&!bikePassing(P,selected[0])&&!bikePassing(D,selected[1])&&!bedTransition(P)&&!bedTransition(D)){
   const sign=P.x<=D.x?-1:1;
   const correction=78-distance;
   const bedBound=f=>f.statusTime>0&&(f.statusKind===BED_TRAPPED||f.statusKind===BED_SLEEPING);

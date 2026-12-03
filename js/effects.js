@@ -74,12 +74,25 @@ function drawSignature(ctx,f,id){
  if(id==='boxe'){paint(ctx,'boxe-charge',f.x,GY,260,f.dir);return true}
  if(!art[id+'-sp0'])return false;const t=Math.min(1,f.t/1.6),step=t<.26?0:t<.64?1:2;const hop=id==='palmeiras'&&!reducedVisuals?Math.sin(t*Math.PI):0;let height=280;if(id==='shorts'&&step<2||id==='palmeiras')height=step===1?205:220;paint(ctx,id+'-sp'+step,f.x-hop*90*f.dir,GY-hop*145,height,f.dir);return true}
 const stunFrames=[0,1,2,1];
+function shareBed(sleeper,trapped){
+ return hasBedStatus(sleeper,BED_SLEEPING)&&hasBedStatus(trapped,BED_TRAPPED)&&Math.abs(sleeper.x-trapped.x)<1;
+}
+function drawTrappedFighter(ctx,f,id){
+ paint(ctx,id+'-stun0',f.x-f.dir*115,GY-34,235,f.dir,Math.PI/2);
+}
+function drawSharedBed(ctx,trapped,id){
+ drawTrappedFighter(ctx,trapped,id);
+ // The occupied sprite has the same width and ground anchor as the empty bed.
+ const empty=art['vinho-bed'],occupied=art['vinho-sleep'];
+ const height=158*empty.width/empty.height*occupied.height/occupied.width;
+ paint(ctx,'vinho-sleep',trapped.x,GY,height,-trapped.dir);
+}
 function drawBedCondition(ctx,f,id){
  if(f.statusKind===BED_SLEEPING){
   paint(ctx,'vinho-sleep',f.x,GY,170,f.dir);
  }else{
-  paint(ctx,id+'-stun0',f.x-f.dir*115,GY-34,235,f.dir,Math.PI/2);
-  paint(ctx,'vinho-bed',f.x,GY,158,f.dir);
+  drawTrappedFighter(ctx,f,id);
+  paint(ctx,'vinho-bed',f.x,GY,158,-f.dir);
  }
 }
 function drawStunned(ctx,f,id){
@@ -93,11 +106,13 @@ function drawStunned(ctx,f,id){
  paint(ctx,id+'-stun'+frame,f.x+sway,GY,frame===1?266:285,f.dir,sway*.003);
 }
 
-function drawCondition(ctx,f){
+function drawCondition(ctx,f,o){
  if(f.statusTime<=0||f.hp<=0)return;
+ if(bedTransition(f))return;
  if(f.statusKind===BED_TRAPPED||f.statusKind===BED_SLEEPING){
   const label=f.statusKind===BED_TRAPPED?'ATORDOADO':'DORMINDO';
-  drawFightCue(ctx,label+' '+Math.ceil(f.statusTime)+' s',f.x,GY-200);
+  const offset=f.statusKind===BED_TRAPPED&&shareBed(o,f)?240:200;
+  drawFightCue(ctx,label+' '+Math.ceil(f.statusTime)+' s',f.x,GY-offset);
   return;
  }
  if(reducedVisuals){
@@ -138,7 +153,7 @@ function passThrough(progress,impact,entry,exit){
 }
 
 function drawEffects(ctx,f,d,id){
- drawCondition(ctx,f);
+ drawCondition(ctx,f,d);
  if(f.anim!=='especial')return;
  if(id==='vinho'){
   const progress=Math.max(0,Math.min(1,(f.t-.16)/.64));
